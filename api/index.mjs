@@ -14,10 +14,8 @@ import { and, desc, eq as eq2, inArray, or, sql as sql2 } from "drizzle-orm";
 
 // src/db/index.ts
 import path from "node:path";
-import { PGlite } from "@electric-sql/pglite";
 import { sql } from "drizzle-orm";
 import { drizzle as drizzlePg } from "drizzle-orm/node-postgres";
-import { drizzle as drizzlePglite } from "drizzle-orm/pglite";
 import { Pool } from "pg";
 
 // src/db/bootstrap.ts
@@ -567,8 +565,10 @@ var orderItemsRelations = relations(orderItems, ({ one }) => ({
 }));
 
 // src/db/index.ts
-var connectionString = process.env.DATABASE_URL?.trim() || process.env.POSTGRES_URL?.trim() || "";
-var useExternalPostgres = Boolean(connectionString || process.env.SQL_HOST?.trim());
+var connectionString = process.env.DATABASE_URL?.trim() || process.env.POSTGRES_URL?.trim() || process.env.POSTGRES_URL_NON_POOLING?.trim() || "";
+var hasExternalPostgresConfig = Boolean(
+  connectionString || process.env.SQL_HOST?.trim()
+);
 var createPool = () => {
   if (!global._postgresPool) {
     global._postgresPool = connectionString ? new Pool({
@@ -590,33 +590,60 @@ var createPool = () => {
   }
   return global._postgresPool;
 };
-function getEmbeddedDb() {
-  if (!global._pgliteClient) {
-    const dataDir = process.env.VERCEL ? void 0 : process.env.PGLITE_DATA_DIR?.trim() || path.resolve(process.cwd(), ".local-pgdata");
-    global._pgliteClient = dataDir ? new PGlite(dataDir) : new PGlite();
-    global._pgliteDb = drizzlePglite(global._pgliteClient, { schema: schema_exports });
+function getOrCreateDb() {
+  if (global._activeDb) {
+    return global._activeDb;
   }
-  return {
-    client: global._pgliteClient,
-    db: global._pgliteDb
-  };
+  if (hasExternalPostgresConfig) {
+    global._activeDb = drizzlePg(createPool(), { schema: schema_exports });
+    return global._activeDb;
+  }
+  throw new Error(
+    "Database is not initialized yet. Ensure ensureDatabaseReady() completes before querying."
+  );
 }
-var db = useExternalPostgres ? drizzlePg(createPool(), { schema: schema_exports }) : getEmbeddedDb().db;
+var db = new Proxy(
+  {},
+  {
+    get(_target, prop, receiver) {
+      const instance = getOrCreateDb();
+      const value = Reflect.get(instance, prop, receiver);
+      return typeof value === "function" ? value.bind(instance) : value;
+    }
+  }
+);
 async function ensureDatabaseReady() {
   if (!global._dbReadyPromise) {
     global._dbReadyPromise = (async () => {
-      if (!useExternalPostgres) {
-        const { client } = getEmbeddedDb();
+      if (hasExternalPostgresConfig) {
+        getOrCreateDb();
+      } else {
+        if (process.env.VERCEL) {
+          throw new Error(
+            "DATABASE_URL is not configured in Vercel Environment Variables. Add a PostgreSQL connection string (e.g. Neon or Supabase) and redeploy."
+          );
+        }
+        const pglitePkg = "@electric-sql/pglite";
+        const drizzlePglitePkg = "drizzle-orm/pglite";
+        const [{ PGlite }, { drizzle: drizzlePglite }] = await Promise.all([
+          import(pglitePkg),
+          import(drizzlePglitePkg)
+        ]);
+        const dataDir = process.env.PGLITE_DATA_DIR?.trim() || path.resolve(process.cwd(), ".local-pgdata");
+        const client = new PGlite(dataDir);
         await client.waitReady;
+        global._pgliteClient = client;
+        global._activeDb = drizzlePglite(client, { schema: schema_exports });
       }
-      const check = await db.execute(sql`SELECT to_regclass('public.cuisines') AS reg`);
+      const active = getOrCreateDb();
+      const check = await active.execute(sql`SELECT to_regclass('public.cuisines') AS reg`);
       const reg = check.rows?.[0]?.reg;
       if (!reg) {
         for (const stmt of BOOTSTRAP_STATEMENTS) {
-          await db.execute(sql.raw(stmt));
+          await active.execute(sql.raw(stmt));
         }
         console.log(
-          useExternalPostgres ? "PostgreSQL schema initialized." : "Embedded local PostgreSQL schema initialized."
+          hasExternalPostgresConfig ? "PostgreSQL schema initialized." : "Embedded local PostgreSQL schema initialized."
         );
       }
     })().catch((err) => {
@@ -1811,13 +1838,22 @@ function slugify(text2) {
 // server.ts
 var app = express();
 app.use(express.json({ limit: "6mb" }));
+app.get("/api/health", (_req, res) => {
+  res.json({
+    ok: true,
+    databaseConfigured: hasExternalPostgresConfig || !process.env.VERCEL,
+    runtime: process.env.VERCEL ? "vercel" : "local"
+  });
+});
 app.use("/api", async (_req, res, next) => {
   try {
     await ensureSeeded();
     next();
   } catch (err) {
     console.error("Database initialization error:", err);
-    res.status(503).json({ error: "Database is initializing. Please retry shortly." });
+    res.status(503).json({
+      error: err instanceof Error && err.message.includes("DATABASE_URL") ? err.message : "Database is initializing. Please retry shortly."
+    });
   }
 });
 async function getSettingsRow() {
@@ -3482,13 +3518,18 @@ async function startServer() {
     console.log(`Saffron & Ember server running on http://0.0.0.0:${PORT}`);
   });
 }
-if (!process.env.VERCEL) {
+var isDirectServerEntry = /(?:^|[\\/])server\.(?:ts|js|mjs)$/.test(
+  process.argv[1] || ""
+);
+if (!process.env.VERCEL && isDirectServerEntry) {
   startServer();
 }
 var server_default = app;
 
 // src/vercel-entry.ts
-var vercel_entry_default = server_default;
+function handler(req, res) {
+  return server_default(req, res);
+}
 export {
-  vercel_entry_default as default
+  handler as default
 };

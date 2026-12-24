@@ -1,22 +1,26 @@
 import path from 'node:path';
-import { PGlite } from '@electric-sql/pglite';
 import { sql } from 'drizzle-orm';
 import { drizzle as drizzlePg, type NodePgDatabase } from 'drizzle-orm/node-postgres';
-import { drizzle as drizzlePglite, type PgliteDatabase } from 'drizzle-orm/pglite';
 import { Pool } from 'pg';
 import { BOOTSTRAP_STATEMENTS } from './bootstrap.ts';
 import * as schema from './schema.ts';
 
 declare global {
   var _postgresPool: Pool | undefined;
-  var _pgliteClient: PGlite | undefined;
-  var _pgliteDb: PgliteDatabase<typeof schema> | undefined;
+  var _activeDb: NodePgDatabase<typeof schema> | undefined;
+  var _pgliteClient: { waitReady: Promise<void> } | undefined;
   var _dbReadyPromise: Promise<void> | undefined;
 }
 
 const connectionString =
-  process.env.DATABASE_URL?.trim() || process.env.POSTGRES_URL?.trim() || '';
-const useExternalPostgres = Boolean(connectionString || process.env.SQL_HOST?.trim());
+  process.env.DATABASE_URL?.trim() ||
+  process.env.POSTGRES_URL?.trim() ||
+  process.env.POSTGRES_URL_NON_POOLING?.trim() ||
+  '';
+
+export const hasExternalPostgresConfig = Boolean(
+  connectionString || process.env.SQL_HOST?.trim()
+);
 
 export const createPool = () => {
   if (!global._postgresPool) {
@@ -48,42 +52,70 @@ export const createPool = () => {
   return global._postgresPool;
 };
 
-function getEmbeddedDb(): { client: PGlite; db: PgliteDatabase<typeof schema> } {
-  if (!global._pgliteClient) {
-    // On Vercel serverless, use in-memory PGlite if no external DATABASE_URL is attached
-    // to avoid /tmp lockfile issues across cold starts; locally persist to .local-pgdata.
-    const dataDir = process.env.VERCEL
-      ? undefined
-      : process.env.PGLITE_DATA_DIR?.trim() || path.resolve(process.cwd(), '.local-pgdata');
-    global._pgliteClient = dataDir ? new PGlite(dataDir) : new PGlite();
-    global._pgliteDb = drizzlePglite(global._pgliteClient, { schema });
+function getOrCreateDb(): NodePgDatabase<typeof schema> {
+  if (global._activeDb) {
+    return global._activeDb;
   }
-  return {
-    client: global._pgliteClient,
-    db: global._pgliteDb!,
-  };
+
+  if (hasExternalPostgresConfig) {
+    global._activeDb = drizzlePg(createPool(), { schema });
+    return global._activeDb;
+  }
+
+  throw new Error(
+    'Database is not initialized yet. Ensure ensureDatabaseReady() completes before querying.'
+  );
 }
 
-export const db: NodePgDatabase<typeof schema> = useExternalPostgres
-  ? drizzlePg(createPool(), { schema })
-  : (getEmbeddedDb().db as unknown as NodePgDatabase<typeof schema>);
+export const db: NodePgDatabase<typeof schema> = new Proxy(
+  {} as NodePgDatabase<typeof schema>,
+  {
+    get(_target, prop, receiver) {
+      const instance = getOrCreateDb();
+      const value = Reflect.get(instance, prop, receiver);
+      return typeof value === 'function' ? value.bind(instance) : value;
+    },
+  }
+);
 
 export async function ensureDatabaseReady(): Promise<void> {
   if (!global._dbReadyPromise) {
     global._dbReadyPromise = (async () => {
-      if (!useExternalPostgres) {
-        const { client } = getEmbeddedDb();
+      if (hasExternalPostgresConfig) {
+        getOrCreateDb();
+      } else {
+        if (process.env.VERCEL) {
+          throw new Error(
+            'DATABASE_URL is not configured in Vercel Environment Variables. Add a PostgreSQL connection string (e.g. Neon or Supabase) and redeploy.'
+          );
+        }
+
+        const pglitePkg = '@electric-sql/pglite';
+        const drizzlePglitePkg = 'drizzle-orm/pglite';
+        const [{ PGlite }, { drizzle: drizzlePglite }] = await Promise.all([
+          import(pglitePkg),
+          import(drizzlePglitePkg),
+        ]);
+
+        const dataDir =
+          process.env.PGLITE_DATA_DIR?.trim() || path.resolve(process.cwd(), '.local-pgdata');
+        const client = new PGlite(dataDir);
         await client.waitReady;
+        global._pgliteClient = client;
+        global._activeDb = drizzlePglite(client, { schema }) as unknown as NodePgDatabase<
+          typeof schema
+        >;
       }
 
-      const check = await db.execute(sql`SELECT to_regclass('public.cuisines') AS reg`);
+      const active = getOrCreateDb();
+      const check = await active.execute(sql`SELECT to_regclass('public.cuisines') AS reg`);
       const reg = (check.rows?.[0] as { reg?: string | null } | undefined)?.reg;
       if (!reg) {
         for (const stmt of BOOTSTRAP_STATEMENTS) {
-          await db.execute(sql.raw(stmt));
+          await active.execute(sql.raw(stmt));
         }
         console.log(
-          useExternalPostgres
+          hasExternalPostgresConfig
             ? 'PostgreSQL schema initialized.'
             : 'Embedded local PostgreSQL schema initialized.'
         );

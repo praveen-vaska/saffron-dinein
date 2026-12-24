@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import express, { type Request, type Response } from 'express';
 import { and, desc, eq, ilike, inArray, or, sql } from 'drizzle-orm';
-import { db } from './src/db/index.ts';
+import { db, hasExternalPostgresConfig } from './src/db/index.ts';
 import {
   cartItems,
   contactMessages,
@@ -54,6 +54,15 @@ import {
 const app = express();
 app.use(express.json({ limit: '6mb' }));
 
+// Lightweight health check before DB bootstrap
+app.get('/api/health', (_req: Request, res: Response) => {
+  res.json({
+    ok: true,
+    databaseConfigured: hasExternalPostgresConfig || !process.env.VERCEL,
+    runtime: process.env.VERCEL ? 'vercel' : 'local',
+  });
+});
+
 // Ensure database is seeded lazily on first API request
 app.use('/api', async (_req, res, next) => {
   try {
@@ -61,7 +70,12 @@ app.use('/api', async (_req, res, next) => {
     next();
   } catch (err) {
     console.error('Database initialization error:', err);
-    res.status(503).json({ error: 'Database is initializing. Please retry shortly.' });
+    res.status(503).json({
+      error:
+        err instanceof Error && err.message.includes('DATABASE_URL')
+          ? err.message
+          : 'Database is initializing. Please retry shortly.',
+    });
   }
 });
 
@@ -2308,7 +2322,10 @@ async function startServer() {
   });
 }
 
-if (!process.env.VERCEL) {
+const isDirectServerEntry = /(?:^|[\\/])server\.(?:ts|js|mjs)$/.test(
+  process.argv[1] || ''
+);
+if (!process.env.VERCEL && isDirectServerEntry) {
   startServer();
 }
 
