@@ -50,11 +50,12 @@ export const createPool = () => {
 
 function getEmbeddedDb(): { client: PGlite; db: PgliteDatabase<typeof schema> } {
   if (!global._pgliteClient) {
-    const defaultDir = process.env.VERCEL
-      ? '/tmp/.local-pgdata'
-      : path.resolve(process.cwd(), '.local-pgdata');
-    const dataDir = process.env.PGLITE_DATA_DIR?.trim() || defaultDir;
-    global._pgliteClient = new PGlite(dataDir);
+    // On Vercel serverless, use in-memory PGlite if no external DATABASE_URL is attached
+    // to avoid /tmp lockfile issues across cold starts; locally persist to .local-pgdata.
+    const dataDir = process.env.VERCEL
+      ? undefined
+      : process.env.PGLITE_DATA_DIR?.trim() || path.resolve(process.cwd(), '.local-pgdata');
+    global._pgliteClient = dataDir ? new PGlite(dataDir) : new PGlite();
     global._pgliteDb = drizzlePglite(global._pgliteClient, { schema });
   }
   return {

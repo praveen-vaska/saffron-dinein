@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "node ./node_modules/tsx/dist/cli.mjs server.ts",
-    "build": "node ./node_modules/vite/bin/vite.js build",
+    "build:api": "node ./node_modules/esbuild/bin/esbuild src/vercel-entry.ts --bundle --platform=node --format=esm --packages=external --outfile=api/index.mjs",
+    "build": "node ./node_modules/vite/bin/vite.js build && npm run build:api",
     "start": "node server.ts",
     "preview": "node ./node_modules/vite/bin/vite.js preview",
     "clean": "rm -rf dist server.js",

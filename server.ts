@@ -2,7 +2,7 @@ import 'dotenv/config';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import express, { Request, Response } from 'express';
+import express, { type Request, type Response } from 'express';
 import { and, desc, eq, ilike, inArray, or, sql } from 'drizzle-orm';
 import { db } from './src/db/index.ts';
 import {
@@ -35,7 +35,7 @@ import {
   verifyRazorpaySignature,
 } from './src/lib/security.ts';
 import {
-  AuthRequest,
+  type AuthRequest,
   optionalAuth,
   requireAdmin,
   requireAuth,
@@ -2283,7 +2283,8 @@ async function startServer() {
   const isProd = process.env.NODE_ENV === 'production';
 
   if (!isProd) {
-    const { createServer: createViteServer } = await import('vite');
+    const vitePkg = 'vite';
+    const { createServer: createViteServer } = await import(vitePkg);
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa',
