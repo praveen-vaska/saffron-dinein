@@ -1,0 +1,349 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-display: "Playfair Display", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-canvas: var(--bg-canvas);
+  --color-recessed: var(--bg-recessed);
+  --color-subtle: var(--bg-subtle);
+  --color-surface: var(--bg-surface);
+  --color-elevated: var(--bg-elevated);
+  --color-input: var(--bg-input);
+  --color-header: var(--bg-header);
+  --color-mobile-menu: var(--bg-mobile-menu);
+
+  --color-ink: var(--text-primary);
+  --color-ink-secondary: var(--text-secondary);
+  --color-ink-muted: var(--text-muted);
+  --color-ink-faint: var(--text-faint);
+
+  --color-edge-subtle: var(--border-subtle);
+  --color-edge: var(--border-default);
+  --color-edge-strong: var(--border-strong);
+
+  --color-saffron: var(--accent-gold);
+  --color-saffron-star: var(--accent-gold-star);
+  --color-crimson: var(--accent-crimson);
+  --color-crimson-text: var(--accent-crimson-text);
+  --color-emerald-text: var(--accent-emerald-text);
+  --color-danger-text: var(--accent-danger-text);
+}
+
+:root {
+  color-scheme: light dark;
+
+  /* Raw light palette — Warm Ivory Fine Dining */
+  --bg-canvas-light: #faf6f0;
+  --bg-recessed-light: #efe8dd;
+  --bg-subtle-light: #f3ede3;
+  --bg-surface-light: #ffffff;
+  --bg-elevated-light: #fcf9f4;
+  --bg-input-light: #f5efe6;
+  --bg-header-light: rgba(250, 246, 240, 0.92);
+  --bg-mobile-menu-light: #f5efe6;
+
+  --text-primary-light: #1e1814;
+  --text-secondary-light: #594e45;
+  --text-muted-light: #6b5f54;
+  --text-faint-light: #786b5f;
+
+  --border-subtle-light: rgba(45, 34, 24, 0.11);
+  --border-default-light: rgba(45, 34, 24, 0.18);
+  --border-strong-light: rgba(45, 34, 24, 0.34);
+
+  --accent-gold-light: #945d00;
+  --accent-gold-star-light: #c8820a;
+  --accent-crimson-text-light: #b8111e;
+  --accent-emerald-text-light: #0f7a47;
+  --accent-danger-text-light: #b91c1c;
+
+  --toast-success-bg-light: #ecf7f0;
+  --toast-success-border-light: rgba(15, 122, 71, 0.35);
+  --toast-success-text-light: #0c5934;
+  --toast-error-bg-light: #fdf0f1;
+  --toast-error-border-light: rgba(185, 28, 28, 0.35);
+  --toast-error-text-light: #991b1b;
+
+  --shadow-card-light: 0 10px 28px -14px rgba(45, 30, 15, 0.14), 0 1px 3px rgba(45, 30, 15, 0.06);
+  --shadow-elevated-light: 0 24px 48px -16px rgba(38, 25, 12, 0.18), 0 2px 6px rgba(38, 25, 12, 0.06);
+  --hero-glow-light: radial-gradient(circle at top right, rgba(229, 27, 42, 0.07), transparent 45%),
+    radial-gradient(circle at bottom left, rgba(200, 130, 10, 0.12), transparent 45%);
+  --chart-grid-light: #e4dbce;
+  --scrollbar-thumb-light: #9e9182;
+
+  /* Raw dark palette — Charcoal Hearth */
+  --bg-canvas-dark: #171717;
+  --bg-recessed-dark: #121212;
+  --bg-subtle-dark: #1d1d1d;
+  --bg-surface-dark: #252525;
+  --bg-elevated-dark: #1e1e1e;
+  --bg-input-dark: #171717;
+  --bg-header-dark: rgba(23, 23, 23, 0.94);
+  --bg-mobile-menu-dark: #1b1b1b;
+
+  --text-primary-dark: #ffffff;
+  --text-secondary-dark: #bdbdbd;
+  --text-muted-dark: rgba(255, 255, 255, 0.65);
+  --text-faint-dark: rgba(255, 255, 255, 0.45);
+
+  --border-subtle-dark: rgba(255, 255, 255, 0.08);
+  --border-default-dark: rgba(255, 255, 255, 0.12);
+  --border-strong-dark: rgba(255, 255, 255, 0.22);
+
+  --accent-gold-dark: #f5b942;
+  --accent-gold-star-dark: #f5b942;
+  --accent-crimson-text-dark: #f87171;
+  --accent-emerald-text-dark: #34d399;
+  --accent-danger-text-dark: #fecaca;
+
+  --toast-success-bg-dark: #1d2b22;
+  --toast-success-border-dark: rgba(16, 185, 129, 0.4);
+  --toast-success-text-dark: #d1fae5;
+  --toast-error-bg-dark: #2a1517;
+  --toast-error-border-dark: rgba(239, 68, 68, 0.4);
+  --toast-error-text-dark: #fee2e2;
+
+  --shadow-card-dark: 0 12px 30px -16px rgba(0, 0, 0, 0.65);
+  --shadow-elevated-dark: 0 24px 56px -14px rgba(0, 0, 0, 0.78);
+  --hero-glow-dark: radial-gradient(circle at top right, rgba(229, 27, 42, 0.14), transparent 45%),
+    radial-gradient(circle at bottom left, rgba(245, 185, 66, 0.08), transparent 45%);
+  --chart-grid-dark: #333333;
+  --scrollbar-thumb-dark: #666666;
+
+  --accent-crimson: #e51b2a;
+
+  /* Default resolved tokens (fallback for browsers without light-dark()) */
+  --bg-canvas: var(--bg-canvas-light);
+  --bg-recessed: var(--bg-recessed-light);
+  --bg-subtle: var(--bg-subtle-light);
+  --bg-surface: var(--bg-surface-light);
+  --bg-elevated: var(--bg-elevated-light);
+  --bg-input: var(--bg-input-light);
+  --bg-header: var(--bg-header-light);
+  --bg-mobile-menu: var(--bg-mobile-menu-light);
+
+  --text-primary: var(--text-primary-light);
+  --text-secondary: var(--text-secondary-light);
+  --text-muted: var(--text-muted-light);
+  --text-faint: var(--text-faint-light);
+
+  --border-subtle: var(--border-subtle-light);
+  --border-default: var(--border-default-light);
+  --border-strong: var(--border-strong-light);
+
+  --accent-gold: var(--accent-gold-light);
+  --accent-gold-star: var(--accent-gold-star-light);
+  --accent-crimson-text: var(--accent-crimson-text-light);
+  --accent-emerald-text: var(--accent-emerald-text-light);
+  --accent-danger-text: var(--accent-danger-text-light);
+
+  --toast-success-bg: var(--toast-success-bg-light);
+  --toast-success-border: var(--toast-success-border-light);
+  --toast-success-text: var(--toast-success-text-light);
+  --toast-error-bg: var(--toast-error-bg-light);
+  --toast-error-border: var(--toast-error-border-light);
+  --toast-error-text: var(--toast-error-text-light);
+
+  --shadow-card: var(--shadow-card-light);
+  --shadow-elevated: var(--shadow-elevated-light);
+  --hero-glow: var(--hero-glow-light);
+  --chart-grid: var(--chart-grid-light);
+  --scrollbar-thumb: var(--scrollbar-thumb-light);
+
+  @media (prefers-color-scheme: dark) {
+    --bg-canvas: var(--bg-canvas-dark);
+    --bg-recessed: var(--bg-recessed-dark);
+    --bg-subtle: var(--bg-subtle-dark);
+    --bg-surface: var(--bg-surface-dark);
+    --bg-elevated: var(--bg-elevated-dark);
+    --bg-input: var(--bg-input-dark);
+    --bg-header: var(--bg-header-dark);
+    --bg-mobile-menu: var(--bg-mobile-menu-dark);
+
+    --text-primary: var(--text-primary-dark);
+    --text-secondary: var(--text-secondary-dark);
+    --text-muted: var(--text-muted-dark);
+    --text-faint: var(--text-faint-dark);
+
+    --border-subtle: var(--border-subtle-dark);
+    --border-default: var(--border-default-dark);
+    --border-strong: var(--border-strong-dark);
+
+    --accent-gold: var(--accent-gold-dark);
+    --accent-gold-star: var(--accent-gold-star-dark);
+    --accent-crimson-text: var(--accent-crimson-text-dark);
+    --accent-emerald-text: var(--accent-emerald-text-dark);
+    --accent-danger-text: var(--accent-danger-text-dark);
+
+    --toast-success-bg: var(--toast-success-bg-dark);
+    --toast-success-border: var(--toast-success-border-dark);
+    --toast-success-text: var(--toast-success-text-dark);
+    --toast-error-bg: var(--toast-error-bg-dark);
+    --toast-error-border: var(--toast-error-border-dark);
+    --toast-error-text: var(--toast-error-text-dark);
+
+    --shadow-card: var(--shadow-card-dark);
+    --shadow-elevated: var(--shadow-elevated-dark);
+    --hero-glow: var(--hero-glow-dark);
+    --chart-grid: var(--chart-grid-dark);
+    --scrollbar-thumb: var(--scrollbar-thumb-dark);
+  }
+
+  /* Reflect <meta name="color-scheme"> override back into CSS color-scheme */
+  &:has(> head > meta[name="color-scheme"][content="dark"]) {
+    color-scheme: dark;
+  }
+
+  &:has(> head > meta[name="color-scheme"][content="light"]) {
+    color-scheme: light;
+  }
+
+  /* Modern light-dark() resolution (automatically follows color-scheme overrides) */
+  @supports (color: light-dark(white, black)) {
+    --bg-canvas: light-dark(var(--bg-canvas-light), var(--bg-canvas-dark));
+    --bg-recessed: light-dark(var(--bg-recessed-light), var(--bg-recessed-dark));
+    --bg-subtle: light-dark(var(--bg-subtle-light), var(--bg-subtle-dark));
+    --bg-surface: light-dark(var(--bg-surface-light), var(--bg-surface-dark));
+    --bg-elevated: light-dark(var(--bg-elevated-light), var(--bg-elevated-dark));
+    --bg-input: light-dark(var(--bg-input-light), var(--bg-input-dark));
+    --bg-header: light-dark(var(--bg-header-light), var(--bg-header-dark));
+    --bg-mobile-menu: light-dark(var(--bg-mobile-menu-light), var(--bg-mobile-menu-dark));
+
+    --text-primary: light-dark(var(--text-primary-light), var(--text-primary-dark));
+    --text-secondary: light-dark(var(--text-secondary-light), var(--text-secondary-dark));
+    --text-muted: light-dark(var(--text-muted-light), var(--text-muted-dark));
+    --text-faint: light-dark(var(--text-faint-light), var(--text-faint-dark));
+
+    --border-subtle: light-dark(var(--border-subtle-light), var(--border-subtle-dark));
+    --border-default: light-dark(var(--border-default-light), var(--border-default-dark));
+    --border-strong: light-dark(var(--border-strong-light), var(--border-strong-dark));
+
+    --accent-gold: light-dark(var(--accent-gold-light), var(--accent-gold-dark));
+    --accent-gold-star: light-dark(var(--accent-gold-star-light), var(--accent-gold-star-dark));
+    --accent-crimson-text: light-dark(var(--accent-crimson-text-light), var(--accent-crimson-text-dark));
+    --accent-emerald-text: light-dark(var(--accent-emerald-text-light), var(--accent-emerald-text-dark));
+    --accent-danger-text: light-dark(var(--accent-danger-text-light), var(--accent-danger-text-dark));
+
+    --toast-success-bg: light-dark(var(--toast-success-bg-light), var(--toast-success-bg-dark));
+    --toast-success-border: light-dark(var(--toast-success-border-light), var(--toast-success-border-dark));
+    --toast-success-text: light-dark(var(--toast-success-text-light), var(--toast-success-text-dark));
+    --toast-error-bg: light-dark(var(--toast-error-bg-light), var(--toast-error-bg-dark));
+    --toast-error-border: light-dark(var(--toast-error-border-light), var(--toast-error-border-dark));
+    --toast-error-text: light-dark(var(--toast-error-text-light), var(--toast-error-text-dark));
+
+    --chart-grid: light-dark(var(--chart-grid-light), var(--chart-grid-dark));
+    --scrollbar-thumb: light-dark(var(--scrollbar-thumb-light), var(--scrollbar-thumb-dark));
+  }
+
+  &:has(> head > meta[name="color-scheme"][content="light"]) {
+    --hero-glow: var(--hero-glow-light);
+    --shadow-card: var(--shadow-card-light);
+    --shadow-elevated: var(--shadow-elevated-light);
+  }
+
+  &:has(> head > meta[name="color-scheme"][content="dark"]) {
+    --hero-glow: var(--hero-glow-dark);
+    --shadow-card: var(--shadow-card-dark);
+    --shadow-elevated: var(--shadow-elevated-dark);
+  }
+
+  accent-color: var(--accent-crimson);
+  scrollbar-color: var(--scrollbar-thumb) var(--bg-recessed);
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    scroll-behavior: smooth;
+
+    @media (prefers-reduced-motion: reduce) {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Native scroll-driven reading progress bar */
+.scroll-progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, #e51b2a, #f5b942);
+  transform-origin: left center;
+  transform: scaleX(0);
+  pointer-events: none;
+  z-index: 60;
+  opacity: 0;
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll()) {
+      opacity: 1;
+      animation: scroll-progress-fill linear both;
+      animation-timeline: scroll(root block);
+    }
+  }
+}
+
+@keyframes scroll-progress-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* Expanding circular View Transition when toggling Light / Dark theme */
+:root.theme-transitioning::view-transition-old(root),
+:root.theme-transitioning::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+:root.theme-transitioning::view-transition-old(root) {
+  z-index: 1;
+}
+
+:root.theme-transitioning::view-transition-new(root) {
+  z-index: 2;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: theme-circle-reveal 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+@keyframes theme-circle-reveal {
+  from {
+    clip-path: circle(0px at var(--theme-tx, 50%) var(--theme-ty, 0px));
+  }
+  to {
+    clip-path: circle(var(--theme-tr, 150vmax) at var(--theme-tx, 50%) var(--theme-ty, 0px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

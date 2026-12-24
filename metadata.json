@@ -1,0 +1,6 @@
+{
+  "name": "Saffron & Ember — Multi-Cuisine Fine Dining",
+  "description": "Experience regional Indian heritage and global wood-fired cuisine at Saffron & Ember. Explore our interactive menu, order online, and reserve your table.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
