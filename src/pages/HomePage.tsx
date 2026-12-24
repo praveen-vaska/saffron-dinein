@@ -1,4 +1,4 @@
-import React, { useEffect, useId, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowRight,
@@ -6,8 +6,6 @@ import {
   ChevronRight,
   Copy,
   Flame,
-  Pause,
-  Play,
   Quote,
   Sparkles,
   Star,
@@ -19,6 +17,7 @@ import type { FoodItem, GalleryItem, ReviewItem } from '../types/restaurant';
 import { formatINR } from '../utils/restaurantLogic';
 import { FoodCard } from '../components/FoodCard';
 import { ResilientImage } from '../components/ResilientImage';
+import { SteamingVaporCanvas } from '../components/SteamingVaporCanvas';
 
 const CULINARY_TICKER_ITEMS = [
   'Royal Hyderabadi Copper Handi Dum',
@@ -72,248 +71,8 @@ function AnimatedCounter({ target, suffix = '' }: { target: number; suffix?: str
   );
 }
 
-/**
- * Multi-layer GPU-composited steam plumes, mist clouds, and warm charcoal embers
- * positioned right above the steaming copper biryani handi.
- */
-function SteamingBiryaniAtmosphere() {
-  const uid = useId().replace(/:/g, '');
-  const softBlurId = `steam-blur-${uid}`;
-  const fineBlurId = `steam-fine-${uid}`;
-  const gradId = `steam-grad-${uid}`;
-  const warmGradId = `steam-warm-${uid}`;
-
-  return (
-    <div
-      aria-hidden="true"
-      className="pointer-events-none absolute inset-0 overflow-hidden z-10"
-    >
-      {/* Subtle glowing charcoal heat beneath the copper handi */}
-      <div
-        className="biryani-ember-glow absolute right-[13%] sm:right-[19%] lg:right-[22%] bottom-[8%] w-44 sm:w-64 h-20 rounded-full"
-        style={{
-          background:
-            'radial-gradient(ellipse at center, rgba(255,112,28,0.45) 0%, rgba(229,27,42,0.22) 45%, transparent 74%)',
-          filter: 'blur(18px)',
-        }}
-      />
-
-      {/* Delicate floating charcoal/saffron spark motes around the base embers */}
-      <div className="absolute right-[15%] sm:right-[22%] lg:right-[25%] bottom-[14%] w-44 h-36">
-        {[
-          { left: '22%', bottom: '8%', dur: '4.1s', delay: '-0.8s', dx: '12px', size: '3px' },
-          { left: '48%', bottom: '12%', dur: '5.3s', delay: '-2.1s', dx: '-10px', size: '2.5px' },
-          { left: '68%', bottom: '6%', dur: '4.6s', delay: '-3.3s', dx: '16px', size: '3px' },
-          { left: '34%', bottom: '18%', dur: '5.8s', delay: '-1.5s', dx: '-14px', size: '2px' },
-          { left: '58%', bottom: '14%', dur: '4.4s', delay: '-4.0s', dx: '9px', size: '2.5px' },
-          { left: '78%', bottom: '16%', dur: '5.0s', delay: '-2.9s', dx: '-12px', size: '2px' },
-        ].map((sp, i) => (
-          <span
-            key={i}
-            className="biryani-ember-spark absolute rounded-full bg-[#FFB347]"
-            style={
-              {
-                left: sp.left,
-                bottom: sp.bottom,
-                width: sp.size,
-                height: sp.size,
-                boxShadow: '0 0 8px 2px rgba(255, 162, 52, 0.85)',
-                '--spark-dur': sp.dur,
-                '--spark-delay': sp.delay,
-                '--spark-x': sp.dx,
-              } as React.CSSProperties
-            }
-          />
-        ))}
-      </div>
-
-      {/* Main rising vapor plumes aligned with the open hammered copper handi mouth */}
-      <div className="absolute right-[-4%] sm:right-[6%] lg:right-[13%] bottom-[44%] sm:bottom-[46%] w-[290px] sm:w-[370px] lg:w-[440px] h-[300px] sm:h-[360px] lg:h-[430px]">
-        {/* Soft volumetric atmospheric vapor clouds */}
-        <div
-          className="biryani-vapor-cloud absolute left-[24%] bottom-[4%] w-36 h-44 rounded-full"
-          style={
-            {
-              background:
-                'radial-gradient(circle, rgba(255,248,236,0.42) 0%, rgba(245,185,66,0.12) 48%, transparent 74%)',
-              filter: 'blur(26px)',
-              '--cloud-dur': '8.6s',
-              '--cloud-delay': '-1.8s',
-              '--cloud-drift': '18px',
-            } as React.CSSProperties
-          }
-        />
-        <div
-          className="biryani-vapor-cloud absolute left-[42%] bottom-[8%] w-44 h-48 rounded-full"
-          style={
-            {
-              background:
-                'radial-gradient(circle, rgba(255,251,242,0.38) 0%, rgba(255,214,150,0.1) 50%, transparent 74%)',
-              filter: 'blur(30px)',
-              '--cloud-dur': '10.4s',
-              '--cloud-delay': '-5.2s',
-              '--cloud-drift': '-20px',
-            } as React.CSSProperties
-          }
-        />
-        <div
-          className="biryani-vapor-cloud absolute left-[32%] bottom-[2%] w-40 h-40 rounded-full"
-          style={
-            {
-              background:
-                'radial-gradient(circle, rgba(255,246,232,0.32) 0%, transparent 72%)',
-              filter: 'blur(22px)',
-              '--cloud-dur': '7.4s',
-              '--cloud-delay': '-3.6s',
-              '--cloud-drift': '10px',
-            } as React.CSSProperties
-          }
-        />
-
-        {/* Sculpted swirling SVG aroma wisps catching golden chiaroscuro backlight */}
-        <svg
-          viewBox="0 0 360 380"
-          className="w-full h-full overflow-visible"
-          fill="none"
-        >
-          <defs>
-            <filter id={softBlurId} x="-45%" y="-45%" width="190%" height="190%">
-              <feGaussianBlur stdDeviation="10" />
-            </filter>
-            <filter id={fineBlurId} x="-45%" y="-45%" width="190%" height="190%">
-              <feGaussianBlur stdDeviation="5.5" />
-            </filter>
-            <linearGradient id={gradId} x1="0%" y1="100%" x2="0%" y2="0%">
-              <stop offset="0%" stopColor="#fff8ee" stopOpacity="0.05" />
-              <stop offset="22%" stopColor="#fff6e8" stopOpacity="0.65" />
-              <stop offset="68%" stopColor="#ffe7c2" stopOpacity="0.34" />
-              <stop offset="100%" stopColor="#fffaf2" stopOpacity="0" />
-            </linearGradient>
-            <linearGradient id={warmGradId} x1="0%" y1="100%" x2="0%" y2="0%">
-              <stop offset="0%" stopColor="#ffe0a6" stopOpacity="0.08" />
-              <stop offset="30%" stopColor="#fff3dc" stopOpacity="0.58" />
-              <stop offset="75%" stopColor="#f5b942" stopOpacity="0.22" />
-              <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
-            </linearGradient>
-          </defs>
-
-          <g
-            className="biryani-vapor-wisp"
-            filter={`url(#${softBlurId})`}
-            style={
-              {
-                '--steam-dur': '6.4s',
-                '--steam-delay': '-1.1s',
-                '--drift-a': '-12px',
-                '--drift-b': '18px',
-                '--drift-c': '-14px',
-                '--drift-d': '8px',
-              } as React.CSSProperties
-            }
-          >
-            <path
-              d="M150 345 C132 292, 174 252, 148 198 C122 144, 176 94, 142 32"
-              stroke={`url(#${gradId})`}
-              strokeWidth="26"
-              strokeLinecap="round"
-            />
-          </g>
-
-          <g
-            className="biryani-vapor-wisp"
-            filter={`url(#${softBlurId})`}
-            style={
-              {
-                '--steam-dur': '7.8s',
-                '--steam-delay': '-3.8s',
-                '--drift-a': '14px',
-                '--drift-b': '-16px',
-                '--drift-c': '14px',
-                '--drift-d': '-8px',
-              } as React.CSSProperties
-            }
-          >
-            <path
-              d="M192 348 C216 294, 172 246, 204 190 C234 138, 180 86, 212 24"
-              stroke={`url(#${warmGradId})`}
-              strokeWidth="30"
-              strokeLinecap="round"
-            />
-          </g>
-
-          <g
-            className="biryani-vapor-wisp"
-            filter={`url(#${fineBlurId})`}
-            style={
-              {
-                '--steam-dur': '5.9s',
-                '--steam-delay': '-2.5s',
-                '--drift-a': '8px',
-                '--drift-b': '-14px',
-                '--drift-c': '10px',
-                '--drift-d': '-6px',
-              } as React.CSSProperties
-            }
-          >
-            <path
-              d="M174 342 C188 286, 152 240, 178 182 C202 132, 160 76, 186 22"
-              stroke={`url(#${gradId})`}
-              strokeWidth="15"
-              strokeLinecap="round"
-            />
-          </g>
-
-          <g
-            className="biryani-vapor-wisp"
-            filter={`url(#${softBlurId})`}
-            style={
-              {
-                '--steam-dur': '8.9s',
-                '--steam-delay': '-6.1s',
-                '--drift-a': '-16px',
-                '--drift-b': '12px',
-                '--drift-c': '-18px',
-                '--drift-d': '6px',
-              } as React.CSSProperties
-            }
-          >
-            <path
-              d="M126 336 C106 286, 146 238, 118 182 C92 130, 138 78, 114 26"
-              stroke={`url(#${warmGradId})`}
-              strokeWidth="22"
-              strokeLinecap="round"
-            />
-          </g>
-
-          <g
-            className="biryani-vapor-wisp"
-            filter={`url(#${fineBlurId})`}
-            style={
-              {
-                '--steam-dur': '7.1s',
-                '--steam-delay': '-4.7s',
-                '--drift-a': '12px',
-                '--drift-b': '-10px',
-                '--drift-c': '16px',
-                '--drift-d': '-4px',
-              } as React.CSSProperties
-            }
-          >
-            <path
-              d="M220 338 C242 292, 202 244, 232 192 C258 144, 212 88, 240 34"
-              stroke={`url(#${gradId})`}
-              strokeWidth="18"
-              strokeLinecap="round"
-            />
-          </g>
-        </svg>
-      </div>
-    </div>
-  );
-}
-
 export function HomePage() {
-  const { navigate, cuisines, settings, showToast, addToCart } = useApp();
+  const { navigate, cuisines, settings, showToast, addToCart, resolvedTheme } = useApp();
   const [popularDishes, setPopularDishes] = useState<FoodItem[]>([]);
   const [recommendedDishes, setRecommendedDishes] = useState<FoodItem[]>([]);
   const [offerDishes, setOfferDishes] = useState<FoodItem[]>([]);
@@ -324,7 +83,8 @@ export function HomePage() {
   const [newsletterEmail, setNewsletterEmail] = useState('');
   const [loading, setLoading] = useState(true);
   const [testimonialIndex, setTestimonialIndex] = useState(0);
-  const [atmospherePaused, setAtmospherePaused] = useState(false);
+
+  const isLight = resolvedTheme === 'light';
 
   useEffect(() => {
     let active = true;
@@ -391,243 +151,226 @@ export function HomePage() {
   };
 
   const activeReview = reviews[testimonialIndex];
+  const heroBgSrc = isLight
+    ? '/src/assets/images/hero_steaming_biryani_light_hd.jpg'
+    : '/src/assets/images/hero_steaming_biryani_hd.jpg';
+
+  useEffect(() => {
+    const alternateSrc = isLight
+      ? '/src/assets/images/hero_steaming_biryani_hd.jpg'
+      : '/src/assets/images/hero_steaming_biryani_light_hd.jpg';
+    const timer = window.setTimeout(() => {
+      const preload = new Image();
+      preload.decoding = 'async';
+      preload.src = alternateSrc;
+    }, 1200);
+    return () => window.clearTimeout(timer);
+  }, [isLight]);
 
   return (
-    <div
-      data-atmosphere-paused={atmospherePaused ? 'true' : 'false'}
-      className="pb-20"
-    >
-      {/* 1. FULL-BLEED CINEMATIC STEAMING BIRYANI HERO STAGE */}
-      <section className="hero-parallax-stage relative w-full min-h-[600px] sm:min-h-[670px] lg:min-h-[84vh] max-h-[880px] flex items-center overflow-hidden bg-[#100b08] border-b border-edge">
+    <div className="pb-20">
+      {/* 1. FULL-BLEED THEME-ADAPTIVE STEAMING BIRYANI HERO STAGE */}
+      <section
+        className={`hero-parallax-stage relative w-full min-h-[600px] sm:min-h-[660px] lg:min-h-[82vh] max-h-[860px] flex items-center overflow-hidden border-b border-edge-subtle transition-colors duration-300 ${
+          isLight ? 'bg-[#FAF4EA]' : 'bg-[#0F0B09]'
+        }`}
+      >
         {/* Ultra-HD Full-Bleed Steaming Biryani Backdrop (LCP Priority) */}
         <div className="hero-parallax-photo absolute inset-0">
           <ResilientImage
-            src="/src/assets/images/hero_steaming_biryani_hd.jpg"
-            alt="Steaming Royal Hyderabadi Dum Biryani served in a hammered copper handi over glowing charcoal embers"
+            src={heroBgSrc}
+            alt="Steaming Royal Hyderabadi Dum Biryani served in a hammered copper handi"
             fetchPriority="high"
             decoding="sync"
-            className="w-full h-full object-cover object-[72%_52%] sm:object-[66%_50%]"
+            className="w-full h-full object-cover object-[74%_50%] sm:object-[66%_50%]"
           />
         </div>
 
-        {/* Chiaroscuro Gradient Scrims so left typography is razor-sharp while biryani handi glows */}
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-[#0d0907]/95 via-[#0d0907]/72 sm:via-[#0d0907]/58 to-[#0d0907]/15"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-[#0d0907] via-[#0d0907]/20 to-[#0d0907]/45"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0"
-          style={{
-            background:
-              'radial-gradient(circle at 66% 52%, rgba(245, 185, 66, 0.14), transparent 44%)',
-          }}
-        />
+        {/* Theme-Adaptive Editorial Gradient Scrims so left typography is crisp & biryani stays unobstructed */}
+        {isLight ? (
+          <>
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 bg-gradient-to-r from-[#FAF5EC] via-[#FAF5EC]/82 sm:via-[#FAF5EC]/66 to-transparent"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 bg-gradient-to-t from-[#FAF5EC]/92 via-transparent to-[#FAF5EC]/30"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 sm:hidden bg-[#FAF5EC]/42"
+            />
+          </>
+        ) : (
+          <>
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 bg-gradient-to-r from-[#0C0806]/96 via-[#0C0806]/74 sm:via-[#0C0806]/58 to-transparent"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 bg-gradient-to-t from-[#0C0806]/95 via-transparent to-[#0C0806]/42"
+            />
+            <div
+              aria-hidden="true"
+              className="biryani-ember-glow absolute right-[14%] bottom-[8%] w-52 sm:w-72 h-24 rounded-full pointer-events-none"
+              style={{
+                background:
+                  'radial-gradient(ellipse at center, rgba(255,112,28,0.36) 0%, rgba(229,27,42,0.16) 46%, transparent 74%)',
+                filter: 'blur(20px)',
+              }}
+            />
+          </>
+        )}
 
-        {/* Animated Rising Steam Plumes & Charcoal Ember Sparks */}
-        <SteamingBiryaniAtmosphere />
+        {/* Silky Volumetric Canvas Steam Plumes & Warm Ember Sparkles */}
+        <SteamingVaporCanvas theme={resolvedTheme} />
 
-        {/* Top-Right Atmospheric Status + WCAG Pause/Play Control */}
-        <div className="absolute top-5 right-4 sm:right-8 z-30 flex items-center gap-2.5">
-          <span className="hidden sm:inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-black/55 backdrop-blur-md border border-white/15 text-xs font-medium text-white/90">
-            <span className="w-2 h-2 rounded-full bg-[#F5B942] animate-pulse" />
-            Unsealed Fresh · Copper Dum Handi
-          </span>
-          <button
-            type="button"
-            onClick={() => setAtmospherePaused((prev) => !prev)}
-            aria-label={atmospherePaused ? 'Play ambient steam animation' : 'Pause ambient steam animation'}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/60 backdrop-blur-md border border-white/20 text-[11px] font-medium text-white/90 hover:border-[#F5B942] hover:text-[#F5B942] transition-colors"
+        {/* Editorial Left Copy */}
+        <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-16 sm:py-20 relative z-20">
+          <motion.div
+            initial={{ opacity: 0, y: 22 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+            className="max-w-[38rem] space-y-6"
           >
-            {atmospherePaused ? (
-              <>
-                <Play className="w-3 h-3" />
-                <span>Play Steam</span>
-              </>
-            ) : (
-              <>
-                <Pause className="w-3 h-3" />
-                <span>Pause Steam</span>
-              </>
-            )}
-          </button>
+            <div className="flex items-center gap-3 text-[11px] sm:text-xs font-semibold tracking-[0.22em] uppercase text-saffron">
+              <span className="w-8 h-px bg-saffron" aria-hidden="true" />
+              <span>Banjara Hills · 17 Regional &amp; Global Kitchens</span>
+            </div>
+
+            <h1
+              className={`font-display text-4xl sm:text-5xl lg:text-[4.15rem] font-bold leading-[1.03] tracking-[-0.02em] [text-wrap:balance] ${
+                isLight
+                  ? 'text-[#1C1510]'
+                  : 'text-[#FCF8F2] drop-shadow-[0_6px_28px_rgba(0,0,0,0.65)]'
+              }`}
+            >
+              Aroma Sealed in{' '}
+              <span className="text-saffron italic font-semibold">Copper.</span>
+              <br />
+              Served Over Living Embers.
+            </h1>
+
+            <p
+              className={`text-sm sm:text-base lg:text-lg leading-relaxed max-w-xl ${
+                isLight ? 'text-[#4A3E33]' : 'text-[#EDE4D8]/90'
+              }`}
+            >
+              {settings?.heroSubheadline ||
+                'Unseal piping-hot saffron Hyderabadi dum biryani alongside charred coastal skewers, black winter truffle tagliatelle, and 18-hour Tokyo tonkotsu.'}
+            </p>
+
+            {/* Primary Dual CTAs */}
+            <div className="flex flex-wrap items-center gap-4 pt-2">
+              <motion.button
+                whileHover={{ scale: 1.03, y: -1 }}
+                whileTap={{ scale: 0.97 }}
+                type="button"
+                onClick={() => navigate('/menu')}
+                className="px-7 py-3.5 rounded-xl bg-gradient-to-r from-[#E51B2A] to-[#B8111E] text-white text-sm font-semibold inline-flex items-center gap-2 hover:brightness-110 transition-all shadow-xl shadow-[#E51B2A]/25"
+              >
+                Explore the Menu
+                <ArrowRight className="w-4 h-4" />
+              </motion.button>
+
+              <motion.button
+                whileHover={{ scale: 1.03, y: -1 }}
+                whileTap={{ scale: 0.97 }}
+                type="button"
+                onClick={() => navigate('/reservations')}
+                className={`px-7 py-3.5 rounded-xl text-sm font-semibold transition-all border ${
+                  isLight
+                    ? 'bg-white/90 border-edge text-[#1C1510] hover:border-saffron shadow-[var(--shadow-card)]'
+                    : 'bg-white/10 backdrop-blur-md border-white/25 text-white hover:bg-white/18 hover:border-[#F5B942]/70'
+                }`}
+              >
+                Book a Table
+              </motion.button>
+            </div>
+
+            {/* Clean Architectural Metrics Bar */}
+            <div
+              className={`pt-6 border-t grid grid-cols-3 gap-6 max-w-lg ${
+                isLight ? 'border-[#1C1510]/15' : 'border-white/15'
+              }`}
+            >
+              <div>
+                <div
+                  className={`flex items-center gap-1.5 text-xl sm:text-2xl font-mono font-bold ${
+                    isLight ? 'text-[#1C1510]' : 'text-white'
+                  }`}
+                >
+                  <span>4.9</span>
+                  <Star className="w-4 h-4 fill-saffron-star text-saffron-star" />
+                </div>
+                <p
+                  className={`text-xs mt-0.5 ${
+                    isLight ? 'text-[#5C4E41]' : 'text-[#D6CBC0]'
+                  }`}
+                >
+                  2,400+ Guest Reviews
+                </p>
+              </div>
+              <div>
+                <div
+                  className={`text-xl sm:text-2xl font-mono font-bold ${
+                    isLight ? 'text-[#1C1510]' : 'text-white'
+                  }`}
+                >
+                  <AnimatedCounter target={17} />
+                </div>
+                <p
+                  className={`text-xs mt-0.5 ${
+                    isLight ? 'text-[#5C4E41]' : 'text-[#D6CBC0]'
+                  }`}
+                >
+                  Authentic Kitchens
+                </p>
+              </div>
+              <div>
+                <div
+                  className={`text-xl sm:text-2xl font-mono font-bold ${
+                    isLight ? 'text-[#1C1510]' : 'text-white'
+                  }`}
+                >
+                  <AnimatedCounter target={18500} suffix="+" />
+                </div>
+                <p
+                  className={`text-xs mt-0.5 ${
+                    isLight ? 'text-[#5C4E41]' : 'text-[#D6CBC0]'
+                  }`}
+                >
+                  Diners Served Yearly
+                </p>
+              </div>
+            </div>
+          </motion.div>
         </div>
 
-        {/* Hero Foreground Editorial Copy & Interactive Action Dock */}
-        <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-18 pb-14 sm:py-18 lg:py-20 relative z-20">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-end">
-            <motion.div
-              initial={{ opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.62, ease: [0.22, 1, 0.36, 1] }}
-              className="lg:col-span-7 space-y-6"
-            >
-              <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white/8 backdrop-blur-md border border-[#F5B942]/35 text-xs font-semibold tracking-wider uppercase text-[#F5B942]">
-                <Flame className="w-3.5 h-3.5 text-[#E51B2A]" />
-                <span>Banjara Hills Flagship · 17 Regional &amp; Global Kitchens</span>
-              </div>
-
-              <h1 className="font-display text-4xl sm:text-5xl lg:text-[4rem] font-bold leading-[1.04] tracking-tight text-[#FCF8F2] [text-wrap:balance] drop-shadow-[0_6px_28px_rgba(0,0,0,0.65)]">
-                {settings?.heroHeadline ? (
-                  settings.heroHeadline
-                ) : (
-                  <>
-                    Aroma Sealed in Copper.{' '}
-                    <span className="text-[#F5B942] italic font-semibold">
-                      Served Over Living Embers.
-                    </span>
-                  </>
-                )}
-              </h1>
-
-              <p className="text-sm sm:text-base lg:text-lg text-[#EDE4D8]/90 leading-relaxed max-w-xl">
-                {settings?.heroSubheadline ||
-                  'Lift the dough-sealed copper handi on aged saffron Hyderabadi biryani, charred coastal grills, black winter truffle tagliatelle, and Tokyo bone-broth ramen.'}
-              </p>
-
-              {/* CTA Row */}
-              <div className="flex flex-wrap items-center gap-3.5 pt-2">
-                <motion.button
-                  whileHover={{ scale: 1.03, y: -1 }}
-                  whileTap={{ scale: 0.97 }}
-                  type="button"
-                  onClick={() => navigate('/menu')}
-                  className="px-7 py-3.5 rounded-xl bg-gradient-to-r from-[#E51B2A] to-[#B8111E] text-white text-sm font-semibold inline-flex items-center gap-2 hover:brightness-110 transition-all shadow-xl shadow-[#E51B2A]/30"
-                >
-                  Explore Royal Menu
-                  <ArrowRight className="w-4 h-4" />
-                </motion.button>
-
-                <motion.button
-                  whileHover={{ scale: 1.03, y: -1 }}
-                  whileTap={{ scale: 0.97 }}
-                  type="button"
-                  onClick={() => navigate('/reservations')}
-                  className="px-6 py-3.5 rounded-xl bg-white/10 backdrop-blur-md border border-white/25 text-white text-sm font-semibold hover:bg-white/18 hover:border-[#F5B942]/70 transition-all"
-                >
-                  Book Candlelit Table
-                </motion.button>
-
-                {featuredBiryani && (
-                  <motion.button
-                    whileHover={{ scale: 1.03 }}
-                    whileTap={{ scale: 0.96 }}
-                    type="button"
-                    onClick={() => navigate(`/menu/${featuredBiryani.slug}`)}
-                    className="px-4 py-3.5 rounded-xl bg-black/50 backdrop-blur-md border border-[#F5B942]/45 text-[#F5B942] text-xs font-semibold hover:bg-[#F5B942] hover:text-[#15110E] transition-colors inline-flex items-center gap-2"
-                  >
-                    <UtensilsCrossed className="w-3.5 h-3.5" />
-                    <span>Order Copper Handi ({formatINR(featuredBiryani.price)})</span>
-                  </motion.button>
-                )}
-              </div>
-
-              {/* Glassmorphism Proof Bar */}
-              <div className="pt-6 border-t border-white/15 grid grid-cols-3 gap-6 max-w-lg">
-                <div>
-                  <div className="flex items-center gap-1.5 text-xl sm:text-2xl font-mono font-bold text-white">
-                    <span>4.9</span>
-                    <Star className="w-4 h-4 fill-[#F5B942] text-[#F5B942]" />
-                  </div>
-                  <p className="text-xs text-[#D6CBC0] mt-0.5">2,400+ Guest Reviews</p>
-                </div>
-                <div>
-                  <div className="text-xl sm:text-2xl font-mono font-bold text-white">
-                    <AnimatedCounter target={17} />
-                  </div>
-                  <p className="text-xs text-[#D6CBC0] mt-0.5">Authentic Kitchens</p>
-                </div>
-                <div>
-                  <div className="text-xl sm:text-2xl font-mono font-bold text-white">
-                    <AnimatedCounter target={18500} suffix="+" />
-                  </div>
-                  <p className="text-xs text-[#D6CBC0] mt-0.5">Diners Served Yearly</p>
-                </div>
-              </div>
-            </motion.div>
-
-            {/* Bottom-Right Floating Tasting Spotlight Card (desktop overlay) */}
-            <motion.div
-              initial={{ opacity: 0, y: 20, scale: 0.96 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{ duration: 0.65, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
-              className="hidden lg:flex lg:col-span-5 flex-col items-end gap-4"
-            >
-              {/* Quick Dish Orbit Medallions */}
-              <div className="flex items-center gap-3">
-                <motion.button
-                  type="button"
-                  whileHover={{ scale: 1.08, y: -3 }}
-                  whileTap={{ scale: 0.95 }}
-                  onClick={() => navigate('/menu/old-delhi-smoked-butter-chicken')}
-                  aria-label="Inspect Old Delhi Smoked Butter Chicken"
-                  className="group relative w-16 h-16 rounded-full overflow-hidden border-2 border-[#F5B942]/80 shadow-2xl bg-black/40"
-                >
-                  <ResilientImage
-                    src="/src/assets/images/dish_butter_chicken_naan_1795238538456.jpg"
-                    alt="Old Delhi Smoked Butter Chicken"
-                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
-                  />
-                </motion.button>
-                <motion.button
-                  type="button"
-                  whileHover={{ scale: 1.08, y: -3 }}
-                  whileTap={{ scale: 0.95 }}
-                  onClick={() => navigate('/menu/black-truffle-wild-mushroom-tagliatelle')}
-                  aria-label="Inspect Black Truffle Tagliatelle"
-                  className="group relative w-16 h-16 rounded-full overflow-hidden border-2 border-white/70 shadow-2xl bg-black/40"
-                >
-                  <ResilientImage
-                    src="/src/assets/images/dish_italian_truffle_pasta_1795238538014.jpg"
-                    alt="Black Truffle Wild Mushroom Tagliatelle"
-                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
-                  />
-                </motion.button>
-              </div>
-
-              {featuredBiryani && (
-                <div className="w-full max-w-sm rounded-2xl bg-black/65 backdrop-blur-md border border-white/15 p-4 shadow-2xl space-y-3">
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <p className="text-[11px] font-semibold uppercase tracking-wider text-[#F5B942]">
-                        Featured Centerpiece · Dum Pot
-                      </p>
-                      <h2 className="font-display text-base font-semibold text-white mt-0.5 line-clamp-1">
-                        {featuredBiryani.name}
-                      </h2>
-                    </div>
-                    <span className="font-mono text-sm font-bold text-[#F5B942] tabular-nums shrink-0">
-                      {formatINR(featuredBiryani.price)}
-                    </span>
-                  </div>
-                  <p className="text-xs text-white/75 line-clamp-2">
-                    {featuredBiryani.description}
-                  </p>
-                  <div className="flex items-center gap-2 pt-1">
-                    <button
-                      type="button"
-                      onClick={() => addToCart(featuredBiryani.id, 1, {}, true)}
-                      className="flex-1 py-2 px-3 rounded-lg bg-gradient-to-r from-[#E51B2A] to-[#B8111E] text-white text-xs font-semibold hover:brightness-110 transition-all"
-                    >
-                      Quick Add Handi
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => navigate(`/menu/${featuredBiryani.slug}`)}
-                      className="py-2 px-3 rounded-lg bg-white/10 border border-white/20 text-white text-xs font-medium hover:border-[#F5B942] transition-colors"
-                    >
-                      Details
-                    </button>
-                  </div>
-                </div>
-              )}
-            </motion.div>
-          </div>
-        </div>
+        {/* Subtle Non-Obstructive Corner Link to Featured Biryani */}
+        {featuredBiryani && (
+          <motion.button
+            type="button"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.35, duration: 0.45 }}
+            whileHover={{ y: -2 }}
+            onClick={() => navigate(`/menu/${featuredBiryani.slug}`)}
+            className={`hidden md:inline-flex items-center gap-3 absolute bottom-5 right-6 z-20 px-4 py-2 rounded-full border backdrop-blur-md transition-colors shadow-lg ${
+              isLight
+                ? 'bg-white/85 border-edge text-[#1C1510] hover:border-saffron'
+                : 'bg-black/60 border-white/20 text-white hover:border-[#F5B942]'
+            }`}
+          >
+            <UtensilsCrossed className="w-3.5 h-3.5 text-saffron shrink-0" />
+            <span className="text-xs font-medium">{featuredBiryani.name}</span>
+            <span className="text-xs font-mono font-bold text-saffron">
+              {formatINR(featuredBiryani.price)}
+            </span>
+          </motion.button>
+        )}
       </section>
 
       {/* 2. SEAMLESS CULINARY CRAFT TICKER */}
@@ -656,11 +399,11 @@ export function HomePage() {
             className="flex flex-col sm:flex-row sm:items-end justify-between gap-4"
           >
             <div className="space-y-2">
-              <p className="text-xs font-semibold uppercase tracking-wider text-saffron">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-saffron">
                 Guest Favorites
               </p>
-              <h2 className="font-display text-3xl sm:text-4xl font-bold text-ink">
-                Best-Selling Signature Plates
+              <h2 className="font-display text-3xl sm:text-4xl font-bold text-ink tracking-tight">
+                Best-Selling <span className="text-saffron italic font-medium">Signature Plates</span>
               </h2>
             </div>
             <button
@@ -691,7 +434,91 @@ export function HomePage() {
           )}
         </section>
 
-        {/* 4. EXPLORE OUR 17 CUISINES (INDIAN & INTERNATIONAL) */}
+        {/* 4. EDITORIAL CULINARY STORY SPOTLIGHT */}
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            className="rounded-3xl bg-surface border border-edge-subtle shadow-[var(--shadow-elevated)] overflow-hidden grid grid-cols-1 lg:grid-cols-12"
+          >
+            {/* Left Dual HD Visual Panel */}
+            <div className="lg:col-span-6 relative min-h-[300px] sm:min-h-[380px] grid grid-cols-2 gap-1.5 bg-recessed p-2">
+              <div className="relative rounded-2xl overflow-hidden">
+                <ResilientImage
+                  src="/src/assets/images/restaurant_interior_chef_1795238538526.jpg"
+                  alt="Chef plating over wood-fired copper kitchen pass"
+                  loading="lazy"
+                  decoding="async"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              <div className="relative rounded-2xl overflow-hidden">
+                <ResilientImage
+                  src="/src/assets/images/hero_feast_table_1795238539012.jpg"
+                  alt="Candlelit multi-cuisine dinner spread"
+                  loading="lazy"
+                  decoding="async"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+            </div>
+
+            {/* Right Story Copy */}
+            <div className="lg:col-span-6 p-8 sm:p-12 flex flex-col justify-center space-y-6">
+              <div className="space-y-3">
+                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-saffron">
+                  The Art of Dum &amp; Fire
+                </p>
+                <h2 className="font-display text-3xl sm:text-4xl font-bold text-ink leading-[1.12]">
+                  Hand-Sealed Tradition Meets{' '}
+                  <span className="italic text-saffron font-medium">Global Craft</span>
+                </h2>
+                <p className="text-sm sm:text-base text-ink-secondary leading-relaxed">
+                  Every copper handi is crowned with golden saffron infusion, wrapped in artisan wheat dough, and finished over quiet tamarind embers minutes before arriving at your table—paired seamlessly with wood-fired sourdough and hand-pulled broths.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-3 gap-4 pt-4 border-t border-edge-subtle">
+                <div>
+                  <p className="font-display text-lg font-bold text-ink">24-Month</p>
+                  <p className="text-xs text-ink-secondary">Aged Himalayan Basmati</p>
+                </div>
+                <div>
+                  <p className="font-display text-lg font-bold text-ink">Pampore</p>
+                  <p className="text-xs text-ink-secondary">Grade-A Saffron</p>
+                </div>
+                <div>
+                  <p className="font-display text-lg font-bold text-ink">17 Kitchens</p>
+                  <p className="text-xs text-ink-secondary">Indian &amp; Global</p>
+                </div>
+              </div>
+
+              <div className="pt-2 flex flex-wrap gap-3">
+                <motion.button
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.97 }}
+                  type="button"
+                  onClick={() => navigate('/reservations')}
+                  className="px-6 py-3 rounded-xl bg-gradient-to-r from-[#E51B2A] to-[#B8111E] text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-2 hover:brightness-110 transition-all shadow-lg shadow-[#E51B2A]/20"
+                >
+                  Book the Chef’s Counter
+                  <ArrowRight className="w-4 h-4" />
+                </motion.button>
+                <button
+                  type="button"
+                  onClick={() => navigate('/about')}
+                  className="px-6 py-3 rounded-xl bg-input border border-edge text-ink text-xs sm:text-sm font-semibold hover:border-saffron transition-colors"
+                >
+                  Our Culinary Story
+                </button>
+              </div>
+            </div>
+          </motion.div>
+        </section>
+
+        {/* 5. EXPLORE OUR 17 CUISINES (INDIAN & INTERNATIONAL) */}
         <section className="bg-subtle border-y border-edge-subtle py-16">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
             <motion.div
@@ -702,11 +529,11 @@ export function HomePage() {
               className="flex flex-col md:flex-row md:items-end justify-between gap-5"
             >
               <div className="space-y-2">
-                <p className="text-xs font-semibold uppercase tracking-wider text-saffron">
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-saffron">
                   Culinary Atlas
                 </p>
-                <h2 className="font-display text-3xl sm:text-4xl font-bold text-ink">
-                  Explore 17 Regional &amp; Global Cuisines
+                <h2 className="font-display text-3xl sm:text-4xl font-bold text-ink tracking-tight">
+                  Explore 17 <span className="text-saffron italic font-medium">Regional &amp; Global</span> Cuisines
                 </h2>
               </div>
 
@@ -781,7 +608,7 @@ export function HomePage() {
                         </p>
                       </div>
                     </div>
-                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-saffron opacity-75 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all">
+                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-saffron opacity-80 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all">
                       Browse dishes <ArrowRight className="w-3 h-3" />
                     </span>
                   </motion.button>
@@ -791,7 +618,7 @@ export function HomePage() {
           </div>
         </section>
 
-        {/* 5. SPECIAL OFFERS & COMBOS */}
+        {/* 6. SPECIAL OFFERS & COMBOS */}
         {offerDishes.length > 0 && (
           <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
             <motion.div
@@ -802,12 +629,12 @@ export function HomePage() {
               className="flex flex-col sm:flex-row sm:items-end justify-between gap-4"
             >
               <div className="space-y-2">
-                <p className="text-xs font-semibold uppercase tracking-wider text-saffron flex items-center gap-1.5">
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-saffron flex items-center gap-1.5">
                   <Sparkles className="w-3.5 h-3.5" />
                   Curated Combos &amp; Seasonal Offers
                 </p>
-                <h2 className="font-display text-3xl sm:text-4xl font-bold text-ink">
-                  Chef’s Tasting Combos &amp; Deals
+                <h2 className="font-display text-3xl sm:text-4xl font-bold text-ink tracking-tight">
+                  Chef’s Tasting <span className="text-saffron italic font-medium">Combos &amp; Deals</span>
                 </h2>
               </div>
               <motion.button
@@ -892,7 +719,7 @@ export function HomePage() {
           </section>
         )}
 
-        {/* 6. CHEF'S RECOMMENDATIONS */}
+        {/* 7. CHEF'S RECOMMENDATIONS */}
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
           <motion.div
             initial={{ opacity: 0, y: 14 }}
@@ -902,12 +729,12 @@ export function HomePage() {
             className="flex flex-col sm:flex-row sm:items-end justify-between gap-4"
           >
             <div className="space-y-2">
-              <p className="text-xs font-semibold uppercase tracking-wider text-saffron flex items-center gap-1.5">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-saffron flex items-center gap-1.5">
                 <Flame className="w-3.5 h-3.5" />
                 Executive Chef Selection
               </p>
-              <h2 className="font-display text-3xl sm:text-4xl font-bold text-ink">
-                Chef’s Recommendations
+              <h2 className="font-display text-3xl sm:text-4xl font-bold text-ink tracking-tight">
+                Chef’s <span className="text-saffron italic font-medium">Recommendations</span>
               </h2>
             </div>
             <button
@@ -926,7 +753,7 @@ export function HomePage() {
           </div>
         </section>
 
-        {/* 7. CUSTOMER TESTIMONIALS & GALLERY BENTO PREVIEW */}
+        {/* 8. CUSTOMER TESTIMONIALS & GALLERY BENTO PREVIEW */}
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-stretch">
           {/* Testimonials Carousel */}
           <motion.div
@@ -941,7 +768,7 @@ export function HomePage() {
               className="absolute -top-3 -right-3 w-24 h-24 text-saffron/10 pointer-events-none"
             />
             <div className="space-y-2 relative z-10">
-              <p className="text-xs font-semibold uppercase tracking-wider text-saffron">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-saffron">
                 Guest Voices
               </p>
               <h2 className="font-display text-2xl sm:text-3xl font-bold text-ink">
@@ -1026,7 +853,7 @@ export function HomePage() {
           <div className="lg:col-span-7 space-y-4 flex flex-col justify-between">
             <div className="flex items-end justify-between">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-saffron">
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-saffron">
                   Inside Saffron &amp; Ember
                 </p>
                 <h2 className="font-display text-2xl sm:text-3xl font-bold text-ink">
@@ -1077,7 +904,7 @@ export function HomePage() {
           </div>
         </section>
 
-        {/* 8. NEWSLETTER SUBSCRIPTION */}
+        {/* 9. NEWSLETTER SUBSCRIPTION */}
         <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div
             initial={{ opacity: 0, y: 18 }}
@@ -1092,7 +919,7 @@ export function HomePage() {
               style={{ backgroundImage: 'var(--hero-glow)' }}
             />
             <div className="space-y-2 max-w-md relative z-10">
-              <p className="text-xs font-semibold uppercase tracking-wider text-saffron">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-saffron">
                 Seasonal Tasting Notes
               </p>
               <h2 className="font-display text-2xl sm:text-3xl font-bold text-ink">

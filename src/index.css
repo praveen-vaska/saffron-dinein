@@ -43,7 +43,7 @@
   --bg-surface-light: #ffffff;
   --bg-elevated-light: #fdfaf5;
   --bg-input-light: #f6f0e6;
-  --bg-header-light: rgba(250, 245, 236, 0.9);
+  --bg-header-light: rgba(250, 245, 236, 0.92);
   --bg-mobile-menu-light: #f5efe4;
 
   --text-primary-light: #1c1510;
@@ -327,51 +327,7 @@
   }
 }
 
-/* ============================================================================
-   STEAMING BIRYANI ATMOSPHERIC VAPOR & EMBER SYSTEM
-   Compositor-friendly transform/opacity layers opted in via no-preference.
-   ============================================================================ */
-
-.biryani-vapor-wisp {
-  opacity: 0.24;
-  transform-origin: 50% 95%;
-  will-change: transform, opacity;
-
-  @media (prefers-reduced-motion: no-preference) {
-    opacity: 0;
-    animation: biryani-vapor-rise var(--steam-dur, 7s) cubic-bezier(0.37, 0, 0.63, 1) var(--steam-delay, 0s) infinite;
-  }
-}
-
-.biryani-vapor-cloud {
-  opacity: 0.16;
-  transform-origin: 50% 100%;
-  will-change: transform, opacity;
-
-  @media (prefers-reduced-motion: no-preference) {
-    opacity: 0;
-    animation: biryani-cloud-billow var(--cloud-dur, 9.5s) ease-in-out var(--cloud-delay, 0s) infinite;
-  }
-}
-
-.biryani-ember-glow {
-  opacity: 0.58;
-  will-change: opacity, transform;
-
-  @media (prefers-reduced-motion: no-preference) {
-    animation: ember-hearth-breathe 4.4s ease-in-out infinite;
-  }
-}
-
-.biryani-ember-spark {
-  opacity: 0;
-  will-change: transform, opacity;
-
-  @media (prefers-reduced-motion: no-preference) {
-    animation: ember-spark-float var(--spark-dur, 4.8s) ease-out var(--spark-delay, 0s) infinite;
-  }
-}
-
+/* Culinary craft marquee ribbon */
 .culinary-marquee-track {
   display: flex;
   width: max-content;
@@ -392,17 +348,14 @@
   animation-play-state: paused;
 }
 
-/* Pause button / state override for WCAG 2.2.2 */
-[data-atmosphere-paused="true"] .biryani-vapor-wisp,
-[data-atmosphere-paused="true"] .biryani-vapor-cloud,
-[data-atmosphere-paused="true"] .biryani-ember-glow,
-[data-atmosphere-paused="true"] .biryani-ember-spark,
-[data-atmosphere-paused="true"] .culinary-marquee-track {
-  animation-play-state: paused;
-}
+/* Warm charcoal pulse beneath the copper handi */
+.biryani-ember-glow {
+  opacity: 0.56;
+  will-change: opacity, transform;
 
-[data-atmosphere-paused="true"] .culinary-marquee-track {
-  animation-play-state: paused;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: ember-hearth-breathe 4.4s ease-in-out infinite;
+  }
 }
 
 /* Scroll-driven subtle depth parallax for hero photograph */
@@ -453,48 +406,6 @@
   }
 }
 
-@keyframes biryani-vapor-rise {
-  0% {
-    opacity: 0;
-    transform: translate3d(0, 26px, 0) scaleX(0.76) scaleY(0.78);
-  }
-  16% {
-    opacity: 0.78;
-    transform: translate3d(var(--drift-a, -8px), -18px, 0) scaleX(0.95) scaleY(0.98);
-  }
-  52% {
-    opacity: 0.56;
-    transform: translate3d(var(--drift-b, 14px), -95px, 0) scaleX(1.18) scaleY(1.14);
-  }
-  82% {
-    opacity: 0.24;
-    transform: translate3d(var(--drift-c, -10px), -178px, 0) scaleX(1.42) scaleY(1.26);
-  }
-  100% {
-    opacity: 0;
-    transform: translate3d(var(--drift-d, 8px), -240px, 0) scaleX(1.62) scaleY(1.36);
-  }
-}
-
-@keyframes biryani-cloud-billow {
-  0% {
-    opacity: 0;
-    transform: translate3d(0, 20px, 0) scale(0.72);
-  }
-  25% {
-    opacity: 0.42;
-    transform: translate3d(var(--cloud-drift, 12px), -45px, 0) scale(1.04);
-  }
-  65% {
-    opacity: 0.25;
-    transform: translate3d(calc(var(--cloud-drift, 12px) * -0.8), -135px, 0) scale(1.38);
-  }
-  100% {
-    opacity: 0;
-    transform: translate3d(var(--cloud-drift, 12px), -210px, 0) scale(1.65);
-  }
-}
-
 @keyframes ember-hearth-breathe {
   0%, 100% {
     opacity: 0.46;
@@ -503,25 +414,6 @@
   50% {
     opacity: 0.88;
     transform: scale(1.05);
-  }
-}
-
-@keyframes ember-spark-float {
-  0% {
-    opacity: 0;
-    transform: translate3d(0, 0, 0) scale(0.6);
-  }
-  20% {
-    opacity: 0.9;
-    transform: translate3d(var(--spark-x, 8px), -22px, 0) scale(1.05);
-  }
-  75% {
-    opacity: 0.45;
-    transform: translate3d(calc(var(--spark-x, 8px) * -1.2), -76px, 0) scale(0.75);
-  }
-  100% {
-    opacity: 0;
-    transform: translate3d(var(--spark-x, 8px), -110px, 0) scale(0.35);
   }
 }
 
@@ -536,10 +428,10 @@
 
 @keyframes hero-depth-drift {
   from {
-    transform: translate3d(0, 0, 0) scale(1.03);
+    transform: translate3d(0, 0, 0) scale(1.02);
   }
   to {
-    transform: translate3d(0, 48px, 0) scale(1.1);
+    transform: translate3d(0, 44px, 0) scale(1.09);
   }
 }
 
