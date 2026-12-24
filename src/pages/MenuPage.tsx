@@ -275,9 +275,9 @@ export function MenuPage() {
           </button>
         </div>
       ) : loading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
-          {[0, 1, 2, 3, 4, 5].map((n) => (
-            <div key={n} className="h-96 rounded-2xl bg-surface border border-edge-subtle animate-pulse" />
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          {[0, 1, 2, 3, 4, 5, 6, 7].map((n) => (
+            <div key={n} className="h-80 rounded-2xl bg-surface border border-edge-subtle animate-pulse" />
           ))}
         </div>
       ) : items.length === 0 ? (
@@ -295,7 +295,7 @@ export function MenuPage() {
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           {items.map((item, idx) => (
             <FoodCard key={item.id} item={item} index={idx} />
           ))}

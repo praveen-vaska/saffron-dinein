@@ -83,7 +83,7 @@ export function Navbar() {
 
       {/* Clean 3-Zone Top Bar Contract */}
       <header
-        className={`bg-header backdrop-blur-md border-b border-edge-subtle transition-shadow duration-300 ${
+        className={`bg-header border-b border-edge-subtle transition-shadow duration-300 relative z-40 ${
           scrolled ? 'shadow-[var(--shadow-card)]' : ''
         }`}
       >

@@ -29,7 +29,6 @@ interface HeroReel {
   objectPos: string;
   motionClass: string;
   fx: CulinarySceneFx;
-  targetPath: string;
 }
 
 const REEL_DURATION_MS = 6000;
@@ -45,7 +44,6 @@ const HERO_REELS: HeroReel[] = [
     objectPos: 'object-[64%_50%]',
     motionClass: 'reel-motion-dolly-in',
     fx: 'biryani-steam',
-    targetPath: '/menu/nizami-kacchi-mutton-dum-biryani',
   },
   {
     id: 'starters',
@@ -57,7 +55,6 @@ const HERO_REELS: HeroReel[] = [
     objectPos: 'object-center',
     motionClass: 'reel-motion-pan-left',
     fx: 'grill-fire',
-    targetPath: '/menu',
   },
   {
     id: 'makhani',
@@ -69,7 +66,6 @@ const HERO_REELS: HeroReel[] = [
     objectPos: 'object-center',
     motionClass: 'reel-motion-dolly-pull',
     fx: 'simmer-vapor',
-    targetPath: '/menu/old-delhi-smoked-butter-chicken',
   },
   {
     id: 'hearth',
@@ -81,7 +77,6 @@ const HERO_REELS: HeroReel[] = [
     objectPos: 'object-center',
     motionClass: 'reel-motion-pan-right',
     fx: 'hearth-glow',
-    targetPath: '/reservations',
   },
 ];
 
@@ -112,7 +107,7 @@ function AnimatedCounter({ target, suffix = '' }: { target: number; suffix?: str
       (entries) => {
         if (entries[0]?.isIntersecting && !started.current) {
           started.current = true;
-          const duration = 950;
+          const duration = 900;
           const start = performance.now();
           const tick = (now: number) => {
             const progress = Math.min(1, (now - start) / duration);
@@ -168,7 +163,7 @@ export function HomePage() {
           apiFetch<GalleryItem[]>('/api/gallery'),
         ]);
         if (!active) return;
-        setPopularDishes(allMenu.filter((d) => d.isPopular).slice(0, 6));
+        setPopularDishes(allMenu.filter((d) => d.isPopular).slice(0, 8));
         setRecommendedDishes(allMenu.filter((d) => d.isRecommended).slice(0, 4));
         setOfferDishes(allMenu.filter((d) => d.isSpecialOffer || d.isCombo).slice(0, 3));
         setReviews(revs);
@@ -185,7 +180,7 @@ export function HomePage() {
     };
   }, []);
 
-  // Preload all sequential reel frames after mount so cross-dissolves never flash
+  // Preload all sequential reel frames cleanly after mount so transitions never flash
   useEffect(() => {
     const timer = window.setTimeout(() => {
       const uniqueUrls = Array.from(
@@ -200,7 +195,7 @@ export function HomePage() {
     return () => window.clearTimeout(timer);
   }, []);
 
-  // Sequential showreel auto-advance (honors reduced motion)
+  // Auto-advance reel frames sequentially
   useEffect(() => {
     if (reelPaused) return;
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
@@ -255,121 +250,103 @@ export function HomePage() {
   const activeReview = reviews[testimonialIndex];
 
   return (
-    <div className="pb-20">
-      {/* 1. ZOMATO-INSPIRED FULLSCREEN SEQUENTIAL HD COOKING SHOWREEL HERO */}
+    <div className="pb-16">
+      {/* 1. FULL-BLEED 100VW ZOMATO-STYLE SEQUENTIAL HD SHOWREEL HERO (BOTH LIGHT & DARK MODES) */}
       <section
         aria-roledescription="carousel"
         aria-label="Featured dishes culinary showreel"
-        className={`hero-parallax-stage transition-colors duration-300 ${
-          isLight
-            ? 'bg-canvas px-3 sm:px-6 lg:px-10 pt-3 sm:pt-5 pb-6 border-b border-edge-subtle'
-            : 'bg-canvas relative'
+        className={`hero-parallax-stage relative w-full overflow-hidden flex flex-col justify-between h-[calc(100svh-6rem)] min-h-[520px] max-h-[820px] transition-colors duration-300 ${
+          isLight ? 'bg-[#FAF5EC]' : 'bg-[#0e0a08]'
         }`}
       >
+        {/* Sequential Macro Reel Frames with Continuous Cinema Camera Motion */}
+        <AnimatePresence mode="sync">
+          <motion.div
+            key={`${activeReel.id}-${resolvedTheme}`}
+            role="group"
+            aria-roledescription="slide"
+            aria-label={`${reelIndex + 1} of ${HERO_REELS.length}: ${activeReel.title}`}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.95, ease: 'easeInOut' }}
+            className="hero-parallax-photo absolute inset-0"
+          >
+            <div className={`w-full h-full ${activeReel.motionClass}`}>
+              <ResilientImage
+                src={activeSrc}
+                alt={activeReel.title}
+                fetchPriority={reelIndex === 0 ? 'high' : undefined}
+                decoding={reelIndex === 0 ? 'sync' : 'async'}
+                className={`w-full h-full object-cover ${activeReel.objectPos}`}
+              />
+            </div>
+          </motion.div>
+        </AnimatePresence>
+
+        {/* Center Legibility Radial Vignette & Theme-Adaptive Bottom Fade */}
         <div
-          className={`relative overflow-hidden flex flex-col justify-between ${
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background: isLight
+              ? 'radial-gradient(ellipse at center, rgba(16,10,7,0.52) 0%, rgba(16,10,7,0.22) 55%, rgba(16,10,7,0.28) 100%)'
+              : 'radial-gradient(ellipse at center, rgba(10,7,5,0.6) 0%, rgba(10,7,5,0.4) 52%, rgba(10,7,5,0.72) 100%)',
+          }}
+        />
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t ${
             isLight
-              ? 'rounded-3xl min-h-[520px] sm:min-h-[600px] lg:h-[74vh] max-h-[760px] border border-edge shadow-[var(--shadow-elevated)] bg-[#140f0c]'
-              : 'min-h-[590px] sm:min-h-[660px] lg:min-h-[calc(100vh-4rem)] max-h-[880px] bg-[#0e0a08]'
+              ? 'from-[#FAF5EC] via-[#FAF5EC]/70 to-transparent'
+              : 'from-[#131110] via-[#131110]/70 to-transparent'
           }`}
-        >
-          {/* Sequential Macro Reel Frames with Continuous Cinema Camera Motion */}
-          <AnimatePresence mode="sync">
-            <motion.div
-              key={`${activeReel.id}-${resolvedTheme}`}
-              role="group"
-              aria-roledescription="slide"
-              aria-label={`${reelIndex + 1} of ${HERO_REELS.length}: ${activeReel.title}`}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.95, ease: 'easeInOut' }}
-              className="hero-parallax-photo absolute inset-0"
-            >
-              <div className={`w-full h-full ${activeReel.motionClass}`}>
-                <ResilientImage
-                  src={activeSrc}
-                  alt={activeReel.title}
-                  fetchPriority={reelIndex === 0 ? 'high' : undefined}
-                  decoding={reelIndex === 0 ? 'sync' : 'async'}
-                  className={`w-full h-full object-cover ${activeReel.objectPos}`}
-                />
-              </div>
-            </motion.div>
-          </AnimatePresence>
+        />
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b ${
+            isLight
+              ? 'from-[#FAF5EC]/35 to-transparent'
+              : 'from-[#0e0a08]/55 to-transparent'
+          }`}
+        />
 
-          {/* Subtle Rich Center & Edge Scrims Keeping Dish Textures Crisp & Text High-Contrast */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0"
-            style={{
-              background: isLight
-                ? 'radial-gradient(ellipse at center, rgba(16,10,7,0.54) 0%, rgba(16,10,7,0.24) 55%, rgba(16,10,7,0.38) 100%)'
-                : 'radial-gradient(ellipse at center, rgba(10,7,5,0.6) 0%, rgba(10,7,5,0.4) 50%, rgba(10,7,5,0.74) 100%)',
-            }}
-          />
-          <div
-            aria-hidden="true"
-            className={`pointer-events-none absolute inset-0 bg-gradient-to-t ${
-              isLight
-                ? 'from-[#0b0806]/55 via-transparent to-[#0b0806]/25'
-                : 'from-[#0b0806]/90 via-transparent to-[#0b0806]/40'
-            }`}
-          />
+        {/* Live Dynamic Steam Mist & Charcoal Ember Sparks Synchronized to Active Reel */}
+        <SteamingVaporCanvas theme={resolvedTheme} scene={activeReel.fx} />
 
-          {/* Live Dynamic Steam Mist & Charcoal Ember Sparks Synchronized to Active Reel */}
-          <SteamingVaporCanvas theme={resolvedTheme} scene={activeReel.fx} />
-
-          {/* Centered Zomato-Style Editorial Typography & Action Hub */}
-          <div className="relative z-20 flex-1 w-full flex items-center justify-center px-4 sm:px-8 py-14">
-            <div className="max-w-4xl mx-auto text-center flex flex-col items-center justify-center space-y-5 sm:space-y-6">
-            <motion.p
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-              className="font-display italic text-lg sm:text-2xl font-semibold tracking-wide text-[#F5B942] drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)]"
-            >
+        {/* Centered Editorial Hero Hub (always visible on initial paint, zero compositing glitches) */}
+        <div className="relative z-20 flex-1 w-full flex items-center justify-center px-4 sm:px-8 pt-6 pb-2">
+          <div className="max-w-4xl mx-auto text-center flex flex-col items-center justify-center space-y-4 sm:space-y-5">
+            <p className="font-display italic text-lg sm:text-2xl font-semibold tracking-wide text-[#F5B942] drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)]">
               Saffron &amp; Ember
-            </motion.p>
+            </p>
 
-            <motion.h1
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-              className="font-display text-4xl sm:text-6xl lg:text-[4.5rem] font-bold leading-[1.03] tracking-tight text-white [text-wrap:balance] drop-shadow-[0_8px_32px_rgba(0,0,0,0.85)]"
-            >
+            <h1 className="font-display text-4xl sm:text-6xl lg:text-[4.35rem] font-bold leading-[1.03] tracking-tight text-white [text-wrap:balance] drop-shadow-[0_8px_30px_rgba(0,0,0,0.85)]">
               Royal Fire, Served Hot
-            </motion.h1>
+            </h1>
 
-            {/* Live Changing Dish Chapter Caption */}
-            <div className="min-h-[3rem] flex items-center justify-center">
+            <div className="min-h-[2.75rem] flex items-center justify-center">
               <AnimatePresence mode="wait">
                 <motion.p
                   key={activeReel.id}
-                  initial={{ opacity: 0, y: 8 }}
+                  initial={{ opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -8 }}
-                  transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                  className="text-sm sm:text-lg text-white/90 font-medium max-w-2xl drop-shadow-[0_2px_14px_rgba(0,0,0,0.9)]"
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                  className="text-sm sm:text-lg text-white/95 font-medium max-w-2xl drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]"
                 >
                   {activeReel.subtitle}
                 </motion.p>
               </AnimatePresence>
             </div>
 
-            {/* Zomato-Style Bold Center CTA Row */}
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.16 }}
-              className="flex flex-wrap items-center justify-center gap-3.5 pt-2"
-            >
+            <div className="flex flex-wrap items-center justify-center gap-3.5 pt-1">
               <motion.button
                 whileHover={{ scale: 1.04, y: -1 }}
                 whileTap={{ scale: 0.96 }}
                 type="button"
                 onClick={() => navigate('/menu')}
-                className="px-8 py-3.5 rounded-xl bg-gradient-to-r from-[#EF3B4A] to-[#D41727] text-white text-sm sm:text-base font-semibold inline-flex items-center gap-2 hover:brightness-110 transition-all shadow-2xl shadow-[#E51B2A]/40"
+                className="px-7 py-3 rounded-xl bg-gradient-to-r from-[#EF3B4A] to-[#D41727] text-white text-sm sm:text-base font-semibold inline-flex items-center gap-2 hover:brightness-110 transition-all shadow-2xl shadow-[#E51B2A]/40"
               >
                 Order Now
                 <ArrowRight className="w-4 h-4" />
@@ -380,141 +357,78 @@ export function HomePage() {
                 whileTap={{ scale: 0.96 }}
                 type="button"
                 onClick={() => navigate('/reservations')}
-                className="px-7 py-3.5 rounded-xl bg-black/45 backdrop-blur-md border border-white/30 text-white text-sm sm:text-base font-semibold hover:bg-black/65 hover:border-[#F5B942]/80 transition-all"
+                className="px-6 py-3 rounded-xl bg-[#16110E]/80 border border-white/35 text-white text-sm sm:text-base font-semibold hover:bg-[#16110E]/95 hover:border-[#F5B942] transition-all shadow-lg"
               >
                 Book a Table
               </motion.button>
-            </motion.div>
             </div>
           </div>
-
-          {/* Dark Mode: Bottom Anchored Reel Progress Pills & Scroll Down Cue */}
-          {!isLight && (
-            <div className="relative z-20 max-w-5xl mx-auto w-full px-4 pb-6 flex flex-col items-center gap-4">
-              <div
-                onMouseEnter={() => setReelPaused(true)}
-                onMouseLeave={() => setReelPaused(false)}
-                onFocus={() => setReelPaused(true)}
-                onBlur={() => setReelPaused(false)}
-                className="flex flex-wrap items-center justify-center gap-2"
-              >
-                {HERO_REELS.map((reel, idx) => {
-                  const isCurrent = idx === reelIndex;
-                  return (
-                    <button
-                      key={reel.id}
-                      type="button"
-                      onClick={() => handleSelectReel(idx)}
-                      aria-current={isCurrent ? 'true' : undefined}
-                      className={`group relative overflow-hidden px-3.5 py-2 rounded-full border text-xs font-medium transition-all min-h-[34px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F5B942] ${
-                        isCurrent
-                          ? 'bg-black/75 border-[#F5B942]/80 text-[#F5B942] shadow-lg'
-                          : 'bg-black/45 border-white/20 text-white/75 hover:text-white hover:border-white/40'
-                      }`}
-                    >
-                      <span className="relative z-10">{reel.shortLabel}</span>
-                      {isCurrent && (
-                        <motion.span
-                          key={`progress-${reel.id}-${reelIndex}`}
-                          initial={{ scaleX: 0 }}
-                          animate={{ scaleX: 1 }}
-                          transition={{ duration: REEL_DURATION_MS / 1000, ease: 'linear' }}
-                          style={{ transformOrigin: 'left center' }}
-                          className="absolute inset-x-0 bottom-0 h-0.5 bg-[#F5B942]"
-                        />
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-
-              <button
-                type="button"
-                onClick={handleScrollDown}
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-white/85 hover:text-[#F5B942] transition-colors py-1 px-3"
-              >
-                <span>Scroll down</span>
-                <motion.span
-                  animate={{ y: [0, 4, 0] }}
-                  transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
-                  className="inline-flex"
-                >
-                  <ChevronDown className="w-3.5 h-3.5" />
-                </motion.span>
-              </button>
-            </div>
-          )}
         </div>
 
-        {/* Light Mode: Unmistakable Bright Sunlit Ivory Reel Strip & Metrics Dock Right Below Frame */}
-        {isLight && (
-          <div className="max-w-6xl mx-auto mt-4 flex flex-col sm:flex-row items-center justify-between gap-4 px-2">
-            <div
-              onMouseEnter={() => setReelPaused(true)}
-              onMouseLeave={() => setReelPaused(false)}
-              onFocus={() => setReelPaused(true)}
-              onBlur={() => setReelPaused(false)}
-              className="flex flex-wrap items-center justify-center sm:justify-start gap-2"
-            >
-              {HERO_REELS.map((reel, idx) => {
-                const isCurrent = idx === reelIndex;
-                return (
-                  <button
-                    key={reel.id}
-                    type="button"
-                    onClick={() => handleSelectReel(idx)}
-                    aria-current={isCurrent ? 'true' : undefined}
-                    className={`relative overflow-hidden px-3.5 py-2 rounded-full border text-xs font-semibold transition-all min-h-[34px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-saffron ${
-                      isCurrent
-                        ? 'bg-surface border-saffron text-saffron shadow-[var(--shadow-card)]'
-                        : 'bg-surface/70 border-edge text-ink-secondary hover:text-ink hover:border-edge-strong'
-                    }`}
-                  >
-                    <span className="relative z-10">{reel.shortLabel}</span>
-                    {isCurrent && (
-                      <motion.span
-                        key={`progress-light-${reel.id}-${reelIndex}`}
-                        initial={{ scaleX: 0 }}
-                        animate={{ scaleX: 1 }}
-                        transition={{ duration: REEL_DURATION_MS / 1000, ease: 'linear' }}
-                        style={{ transformOrigin: 'left center' }}
-                        className="absolute inset-x-0 bottom-0 h-0.5 bg-[#E51B2A]"
-                      />
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="flex items-center gap-5">
-              <div className="hidden md:flex items-center gap-4 text-xs text-ink-secondary">
-                <span className="inline-flex items-center gap-1 font-semibold text-ink">
-                  <Star className="w-3.5 h-3.5 fill-saffron-star text-saffron-star" />
-                  4.9 <span className="font-normal text-ink-secondary">(2,400+ reviews)</span>
-                </span>
-                <span aria-hidden="true" className="text-edge-strong">·</span>
-                <span>
-                  <strong className="text-ink"><AnimatedCounter target={17} /></strong> Kitchens
-                </span>
-              </div>
-
-              <button
-                type="button"
-                onClick={handleScrollDown}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink hover:text-saffron transition-colors px-3 py-1.5 rounded-full bg-surface border border-edge shadow-xs"
-              >
-                <span>Scroll down</span>
-                <motion.span
-                  animate={{ y: [0, 3, 0] }}
-                  transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
-                  className="inline-flex"
+        {/* Bottom Docked Interactive Reel Selector Pills + Scroll Down Prompt (Theme-Matched) */}
+        <div className="relative z-20 max-w-6xl mx-auto w-full px-4 pb-4 sm:pb-5 flex flex-col items-center gap-2.5">
+          <div
+            onMouseEnter={() => setReelPaused(true)}
+            onMouseLeave={() => setReelPaused(false)}
+            onFocus={() => setReelPaused(true)}
+            onBlur={() => setReelPaused(false)}
+            className="flex flex-wrap items-center justify-center gap-2"
+          >
+            {HERO_REELS.map((reel, idx) => {
+              const isCurrent = idx === reelIndex;
+              return (
+                <button
+                  key={reel.id}
+                  type="button"
+                  onClick={() => handleSelectReel(idx)}
+                  aria-current={isCurrent ? 'true' : undefined}
+                  className={`relative overflow-hidden px-3.5 py-1.5 rounded-full border text-xs font-semibold transition-all min-h-[30px] ${
+                    isLight
+                      ? isCurrent
+                        ? 'bg-[#FFFFFF] border-saffron text-saffron shadow-[var(--shadow-card)]'
+                        : 'bg-[#FFFFFF]/88 border-edge text-ink-secondary hover:text-ink hover:border-edge-strong shadow-xs'
+                      : isCurrent
+                        ? 'bg-[#171310]/95 border-[#F5B942]/80 text-[#F5B942] shadow-lg'
+                        : 'bg-[#171310]/75 border-white/25 text-white/80 hover:text-white hover:border-white/45'
+                  }`}
                 >
-                  <ChevronDown className="w-3.5 h-3.5 text-saffron" />
-                </motion.span>
-              </button>
-            </div>
+                  <span className="relative z-10">{reel.shortLabel}</span>
+                  {isCurrent && (
+                    <motion.span
+                      key={`progress-${reel.id}-${reelIndex}`}
+                      initial={{ scaleX: 0 }}
+                      animate={{ scaleX: 1 }}
+                      transition={{ duration: REEL_DURATION_MS / 1000, ease: 'linear' }}
+                      style={{ transformOrigin: 'left center' }}
+                      className={`absolute inset-x-0 bottom-0 h-0.5 ${
+                        isLight ? 'bg-[#E51B2A]' : 'bg-[#F5B942]'
+                      }`}
+                    />
+                  )}
+                </button>
+              );
+            })}
           </div>
-        )}
+
+          <button
+            type="button"
+            onClick={handleScrollDown}
+            className={`inline-flex items-center gap-1.5 text-xs font-semibold transition-colors py-1 px-3 rounded-full ${
+              isLight
+                ? 'text-ink hover:text-saffron'
+                : 'text-white/90 hover:text-[#F5B942]'
+            }`}
+          >
+            <span>Scroll down</span>
+            <motion.span
+              animate={{ y: [0, 3, 0] }}
+              transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
+              className="inline-flex"
+            >
+              <ChevronDown className="w-3.5 h-3.5 text-saffron" />
+            </motion.span>
+          </button>
+        </div>
 
         <p className="sr-only" role="status" aria-live="polite">
           {reelAnnouncement}
@@ -525,9 +439,9 @@ export function HomePage() {
       <div
         ref={contentSectionRef}
         aria-label="Signature kitchens ribbon"
-        className="culinary-marquee bg-subtle border-b border-edge-subtle py-3.5 overflow-hidden"
+        className="culinary-marquee bg-subtle border-y border-edge-subtle py-3 overflow-hidden"
       >
-        <div className="culinary-marquee-track items-center gap-6 px-4 text-xs sm:text-sm font-medium text-ink-secondary">
+        <div className="culinary-marquee-track items-center gap-6 px-4 text-xs font-medium text-ink-secondary">
           {[...CULINARY_TICKER_ITEMS, ...CULINARY_TICKER_ITEMS].map((item, idx) => (
             <span key={idx} className="inline-flex items-center gap-6 whitespace-nowrap shrink-0">
               <span className="font-display italic text-ink">{item}</span>
@@ -537,46 +451,46 @@ export function HomePage() {
         </div>
       </div>
 
-      {/* 3. ARCHITECTURAL TRUST & DINING NUMBERS BAR */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12">
-        <div className="grid grid-cols-3 gap-4 sm:gap-8 rounded-2xl bg-surface border border-edge-subtle px-5 py-6 sm:px-10 shadow-[var(--shadow-card)] text-center">
+      {/* 3. COMPACT EDITORIAL DINING METRICS BAR */}
+      <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
+        <div className="grid grid-cols-3 gap-3 sm:gap-6 rounded-2xl bg-surface border border-edge-subtle px-4 py-4 sm:px-8 shadow-[var(--shadow-card)] text-center">
           <div>
-            <div className="inline-flex items-center justify-center gap-1.5 text-2xl sm:text-3xl font-mono font-bold text-ink">
+            <div className="inline-flex items-center justify-center gap-1 text-lg sm:text-2xl font-mono font-bold text-ink">
               <span>4.9</span>
-              <Star className="w-5 h-5 fill-saffron-star text-saffron-star" />
+              <Star className="w-4 h-4 fill-saffron-star text-saffron-star" />
             </div>
-            <p className="text-xs sm:text-sm text-ink-secondary mt-1">2,400+ Guest Reviews</p>
+            <p className="text-[11px] sm:text-xs text-ink-secondary mt-0.5">2,400+ Guest Reviews</p>
           </div>
           <div className="border-x border-edge-subtle px-2">
-            <div className="text-2xl sm:text-3xl font-mono font-bold text-ink">
+            <div className="text-lg sm:text-2xl font-mono font-bold text-ink">
               <AnimatedCounter target={17} />
             </div>
-            <p className="text-xs sm:text-sm text-ink-secondary mt-1">Indian &amp; Global Kitchens</p>
+            <p className="text-[11px] sm:text-xs text-ink-secondary mt-0.5">Indian &amp; Global Kitchens</p>
           </div>
           <div>
-            <div className="text-2xl sm:text-3xl font-mono font-bold text-ink">
+            <div className="text-lg sm:text-2xl font-mono font-bold text-ink">
               <AnimatedCounter target={18500} suffix="+" />
             </div>
-            <p className="text-xs sm:text-sm text-ink-secondary mt-1">Annual Fine Diners</p>
+            <p className="text-[11px] sm:text-xs text-ink-secondary mt-0.5">Annual Fine Diners</p>
           </div>
         </div>
       </section>
 
-      <div className="space-y-24 pt-14 sm:pt-16">
-        {/* 4. POPULAR & BEST-SELLING CIRCULAR DISHES */}
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+      <div className="space-y-16 pt-12 sm:pt-14">
+        {/* 4. POPULAR & BEST-SELLING COMPACT SIGNATURE PLATES (4-COLUMN JEWEL GRID) */}
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-7">
           <motion.div
-            initial={{ opacity: 0, y: 16 }}
+            initial={{ opacity: 0, y: 14 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
-            className="flex flex-col sm:flex-row sm:items-end justify-between gap-4"
+            transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+            className="flex flex-col sm:flex-row sm:items-end justify-between gap-3"
           >
-            <div className="space-y-2">
+            <div className="space-y-1">
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-saffron">
                 Guest Favorites
               </p>
-              <h2 className="font-display text-3xl sm:text-4xl font-bold text-ink tracking-tight">
+              <h2 className="font-display text-2xl sm:text-3xl font-bold text-ink tracking-tight">
                 Best-Selling <span className="text-saffron italic font-medium">Signature Plates</span>
               </h2>
             </div>
@@ -591,16 +505,16 @@ export function HomePage() {
           </motion.div>
 
           {loading ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
-              {[0, 1, 2].map((s) => (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              {[0, 1, 2, 3].map((s) => (
                 <div
                   key={s}
-                  className="h-96 rounded-2xl bg-surface border border-edge-subtle animate-pulse"
+                  className="h-76 rounded-2xl bg-surface border border-edge-subtle animate-pulse"
                 />
               ))}
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
               {popularDishes.map((dish, idx) => (
                 <FoodCard key={dish.id} item={dish} index={idx} variant="circular" />
               ))}
@@ -608,17 +522,17 @@ export function HomePage() {
           )}
         </section>
 
-        {/* 5. EDITORIAL CULINARY STORY SPOTLIGHT */}
+        {/* 5. COMPACT EDITORIAL CULINARY STORY SPOTLIGHT */}
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div
-            initial={{ opacity: 0, y: 18 }}
+            initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.15 }}
-            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-            className="rounded-3xl bg-surface border border-edge-subtle shadow-[var(--shadow-elevated)] overflow-hidden grid grid-cols-1 lg:grid-cols-12"
+            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+            className="rounded-3xl bg-surface border border-edge-subtle shadow-[var(--shadow-card)] overflow-hidden grid grid-cols-1 lg:grid-cols-12"
           >
             {/* Left Dual HD Visual Panel */}
-            <div className="lg:col-span-6 relative min-h-[300px] sm:min-h-[380px] grid grid-cols-2 gap-1.5 bg-recessed p-2">
+            <div className="lg:col-span-5 relative min-h-[240px] sm:min-h-[290px] grid grid-cols-2 gap-1.5 bg-recessed p-1.5">
               <div className="relative rounded-2xl overflow-hidden">
                 <ResilientImage
                   src="/src/assets/images/restaurant_interior_chef_1795238538526.jpg"
@@ -640,51 +554,51 @@ export function HomePage() {
             </div>
 
             {/* Right Story Copy */}
-            <div className="lg:col-span-6 p-8 sm:p-12 flex flex-col justify-center space-y-6">
-              <div className="space-y-3">
+            <div className="lg:col-span-7 p-6 sm:p-9 flex flex-col justify-center space-y-4">
+              <div className="space-y-2">
                 <p className="text-xs font-semibold uppercase tracking-[0.2em] text-saffron">
                   The Art of Dum &amp; Fire
                 </p>
-                <h2 className="font-display text-3xl sm:text-4xl font-bold text-ink leading-[1.12]">
+                <h2 className="font-display text-2xl sm:text-3xl font-bold text-ink leading-[1.15]">
                   Hand-Sealed Tradition Meets{' '}
                   <span className="italic text-saffron font-medium">Global Craft</span>
                 </h2>
-                <p className="text-sm sm:text-base text-ink-secondary leading-relaxed">
+                <p className="text-xs sm:text-sm text-ink-secondary leading-relaxed">
                   {settings?.heroSubheadline ||
-                    'Every copper handi is crowned with golden saffron infusion, wrapped in artisan wheat dough, and finished over quiet tamarind embers minutes before arriving at your table—paired seamlessly with wood-fired sourdough and hand-pulled broths.'}
+                    'Every copper handi is crowned with golden saffron infusion, wrapped in artisan wheat dough, and finished over quiet tamarind embers minutes before arriving at your table.'}
                 </p>
               </div>
 
-              <div className="grid grid-cols-3 gap-4 pt-4 border-t border-edge-subtle">
+              <div className="grid grid-cols-3 gap-4 pt-3 border-t border-edge-subtle">
                 <div>
-                  <p className="font-display text-lg font-bold text-ink">24-Month</p>
-                  <p className="text-xs text-ink-secondary">Aged Himalayan Basmati</p>
+                  <p className="font-display text-base font-bold text-ink">24-Month</p>
+                  <p className="text-[11px] text-ink-secondary">Aged Basmati</p>
                 </div>
                 <div>
-                  <p className="font-display text-lg font-bold text-ink">Pampore</p>
-                  <p className="text-xs text-ink-secondary">Grade-A Saffron</p>
+                  <p className="font-display text-base font-bold text-ink">Pampore</p>
+                  <p className="text-[11px] text-ink-secondary">Grade-A Saffron</p>
                 </div>
                 <div>
-                  <p className="font-display text-lg font-bold text-ink">17 Kitchens</p>
-                  <p className="text-xs text-ink-secondary">Indian &amp; Global</p>
+                  <p className="font-display text-base font-bold text-ink">17 Kitchens</p>
+                  <p className="text-[11px] text-ink-secondary">Indian &amp; Global</p>
                 </div>
               </div>
 
-              <div className="pt-2 flex flex-wrap gap-3">
+              <div className="pt-1 flex flex-wrap gap-3">
                 <motion.button
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.97 }}
                   type="button"
                   onClick={() => navigate('/reservations')}
-                  className="px-6 py-3 rounded-xl bg-gradient-to-r from-[#E51B2A] to-[#B8111E] text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-2 hover:brightness-110 transition-all shadow-lg shadow-[#E51B2A]/20"
+                  className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#E51B2A] to-[#B8111E] text-white text-xs font-semibold inline-flex items-center gap-2 hover:brightness-110 transition-all shadow-md shadow-[#E51B2A]/20"
                 >
                   Book the Chef’s Counter
-                  <ArrowRight className="w-4 h-4" />
+                  <ArrowRight className="w-3.5 h-3.5" />
                 </motion.button>
                 <button
                   type="button"
                   onClick={() => navigate('/about')}
-                  className="px-6 py-3 rounded-xl bg-input border border-edge text-ink text-xs sm:text-sm font-semibold hover:border-saffron transition-colors"
+                  className="px-5 py-2.5 rounded-xl bg-input border border-edge text-ink text-xs font-semibold hover:border-saffron transition-colors"
                 >
                   Our Culinary Story
                 </button>
@@ -693,21 +607,21 @@ export function HomePage() {
           </motion.div>
         </section>
 
-        {/* 6. EXPLORE OUR 17 CUISINES (INDIAN & INTERNATIONAL) */}
-        <section className="bg-subtle border-y border-edge-subtle py-16">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+        {/* 6. EXPLORE OUR 17 CUISINES — SLEEK HORIZONTAL TILES */}
+        <section className="bg-subtle border-y border-edge-subtle py-12">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
             <motion.div
               initial={{ opacity: 0, y: 14 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-              className="flex flex-col md:flex-row md:items-end justify-between gap-5"
+              transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+              className="flex flex-col md:flex-row md:items-end justify-between gap-4"
             >
-              <div className="space-y-2">
+              <div className="space-y-1">
                 <p className="text-xs font-semibold uppercase tracking-[0.18em] text-saffron">
                   Culinary Atlas
                 </p>
-                <h2 className="font-display text-3xl sm:text-4xl font-bold text-ink tracking-tight">
+                <h2 className="font-display text-2xl sm:text-3xl font-bold text-ink tracking-tight">
                   Explore 17 <span className="text-saffron italic font-medium">Regional &amp; Global</span> Cuisines
                 </h2>
               </div>
@@ -726,7 +640,7 @@ export function HomePage() {
                       role="tab"
                       aria-selected={active}
                       onClick={() => setCuisineRegionTab(region)}
-                      className={`relative px-4 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
+                      className={`relative px-4 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
                         active ? 'text-white' : 'text-ink-secondary hover:text-ink'
                       }`}
                     >
@@ -750,42 +664,37 @@ export function HomePage() {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-                className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4"
+                transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-3"
               >
                 {visibleCuisines.map((c, idx) => (
                   <motion.button
                     key={c.id}
                     type="button"
-                    initial={{ opacity: 0, y: 12 }}
+                    initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.28, delay: Math.min(idx * 0.03, 0.24) }}
-                    whileHover={{ y: -4 }}
+                    transition={{ duration: 0.24, delay: Math.min(idx * 0.025, 0.2) }}
+                    whileHover={{ y: -3 }}
                     onClick={() => navigate(`/menu?cuisine=${c.slug}`)}
-                    className="card-specular-sheen group text-left p-4 rounded-2xl bg-surface border border-edge-subtle hover:border-saffron/55 shadow-[var(--shadow-card)] hover:shadow-[var(--shadow-elevated)] transition-[border-color,box-shadow] flex flex-col justify-between gap-3"
+                    className="card-specular-sheen group text-left p-3 rounded-xl bg-surface border border-edge-subtle hover:border-saffron/55 shadow-[var(--shadow-card)] hover:shadow-[var(--shadow-elevated)] transition-[border-color,box-shadow] flex items-center gap-3"
                   >
-                    <div className="space-y-3">
-                      <div className="w-14 h-14 rounded-full overflow-hidden ring-2 ring-edge group-hover:ring-saffron/60 transition-all shrink-0">
-                        <ResilientImage
-                          src={c.imageUrl}
-                          alt={c.name}
-                          loading="lazy"
-                          decoding="async"
-                          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                        />
-                      </div>
-                      <div>
-                        <h3 className="text-sm font-semibold text-ink group-hover:text-saffron transition-colors">
-                          {c.name}
-                        </h3>
-                        <p className="text-xs text-ink-secondary line-clamp-2 mt-1">
-                          {c.description}
-                        </p>
-                      </div>
+                    <div className="w-12 h-12 rounded-full overflow-hidden ring-1 ring-edge group-hover:ring-saffron/60 transition-all shrink-0">
+                      <ResilientImage
+                        src={c.imageUrl}
+                        alt={c.name}
+                        loading="lazy"
+                        decoding="async"
+                        className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                      />
                     </div>
-                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-saffron opacity-80 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all">
-                      Browse dishes <ArrowRight className="w-3 h-3" />
-                    </span>
+                    <div className="min-w-0">
+                      <h3 className="text-xs sm:text-sm font-semibold text-ink group-hover:text-saffron transition-colors truncate">
+                        {c.name}
+                      </h3>
+                      <p className="text-[11px] text-ink-secondary line-clamp-1 mt-0.5">
+                        {c.description}
+                      </p>
+                    </div>
                   </motion.button>
                 ))}
               </motion.div>
@@ -793,22 +702,22 @@ export function HomePage() {
           </div>
         </section>
 
-        {/* 7. SPECIAL OFFERS & COMBOS */}
+        {/* 7. SPECIAL OFFERS & COMBOS (COMPACT 3-COL) */}
         {offerDishes.length > 0 && (
-          <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+          <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
             <motion.div
               initial={{ opacity: 0, y: 14 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-              className="flex flex-col sm:flex-row sm:items-end justify-between gap-4"
+              transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+              className="flex flex-col sm:flex-row sm:items-end justify-between gap-3"
             >
-              <div className="space-y-2">
+              <div className="space-y-1">
                 <p className="text-xs font-semibold uppercase tracking-[0.18em] text-saffron flex items-center gap-1.5">
                   <Sparkles className="w-3.5 h-3.5" />
                   Curated Combos &amp; Seasonal Offers
                 </p>
-                <h2 className="font-display text-3xl sm:text-4xl font-bold text-ink tracking-tight">
+                <h2 className="font-display text-2xl sm:text-3xl font-bold text-ink tracking-tight">
                   Chef’s Tasting <span className="text-saffron italic font-medium">Combos &amp; Deals</span>
                 </h2>
               </div>
@@ -816,26 +725,26 @@ export function HomePage() {
                 whileTap={{ scale: 0.96 }}
                 type="button"
                 onClick={handleCopyPromo}
-                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-surface border border-edge hover:border-saffron text-xs font-mono text-ink-secondary shadow-[var(--shadow-card)] transition-colors self-start sm:self-auto"
+                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-surface border border-edge hover:border-saffron text-xs font-mono text-ink-secondary shadow-[var(--shadow-card)] transition-colors self-start sm:self-auto"
               >
                 <span>Promo:</span>
                 <strong className="text-saffron">WELCOME20</strong>
-                <Copy className="w-3.5 h-3.5 text-ink-muted" />
+                <Copy className="w-3 h-3 text-ink-muted" />
               </motion.button>
             </motion.div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
               {offerDishes.map((dish, idx) => (
                 <motion.div
                   key={dish.id}
-                  initial={{ opacity: 0, y: 18 }}
+                  initial={{ opacity: 0, y: 16 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.15 }}
-                  transition={{ duration: 0.38, delay: idx * 0.08, ease: [0.22, 1, 0.36, 1] }}
-                  whileHover={{ y: -5 }}
+                  transition={{ duration: 0.36, delay: idx * 0.06, ease: [0.22, 1, 0.36, 1] }}
+                  whileHover={{ y: -4 }}
                   className="card-specular-sheen rounded-2xl bg-surface border border-edge-subtle hover:border-saffron/55 shadow-[var(--shadow-card)] hover:shadow-[var(--shadow-elevated)] transition-[border-color,box-shadow] overflow-hidden flex flex-col justify-between group"
                 >
-                  <div className="aspect-[16/10] overflow-hidden relative bg-subtle">
+                  <div className="aspect-[16/9] overflow-hidden relative bg-subtle">
                     <ResilientImage
                       src={dish.imageUrl}
                       alt={dish.name}
@@ -844,14 +753,14 @@ export function HomePage() {
                       className="w-full h-full object-cover group-hover:scale-106 transition-transform duration-700"
                     />
                     {dish.originalPrice && dish.originalPrice > dish.price && (
-                      <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-[#E51B2A] text-white text-[11px] font-semibold shadow-md">
+                      <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-[#E51B2A] text-white text-[10px] font-semibold shadow-sm">
                         Save {Math.round(((dish.originalPrice - dish.price) / dish.originalPrice) * 100)}%
                       </span>
                     )}
                   </div>
-                  <div className="p-6 space-y-4 flex-1 flex flex-col justify-between relative z-10">
-                    <div className="space-y-2">
-                      <p className="text-xs text-saffron font-semibold">
+                  <div className="p-4 space-y-3 flex-1 flex flex-col justify-between relative z-10">
+                    <div className="space-y-1">
+                      <p className="text-[11px] text-saffron font-semibold">
                         {dish.isCombo ? 'Signature Combo' : 'Limited Offer'} · {dish.cuisineName}
                       </p>
                       <button
@@ -859,16 +768,16 @@ export function HomePage() {
                         onClick={() => navigate(`/menu/${dish.slug}`)}
                         className="text-left block w-full"
                       >
-                        <h3 className="font-display text-xl font-semibold text-ink group-hover:text-saffron transition-colors">
+                        <h3 className="font-display text-base sm:text-lg font-semibold text-ink group-hover:text-saffron transition-colors line-clamp-1">
                           {dish.name}
                         </h3>
                       </button>
-                      <p className="text-sm text-ink-secondary line-clamp-2">{dish.description}</p>
+                      <p className="text-xs text-ink-secondary line-clamp-2">{dish.description}</p>
                     </div>
 
-                    <div className="flex items-center justify-between pt-3 border-t border-edge-subtle">
-                      <div className="flex items-baseline gap-2">
-                        <span className="text-lg font-mono font-bold text-ink tabular-nums">
+                    <div className="flex items-center justify-between pt-2.5 border-t border-edge-subtle">
+                      <div className="flex items-baseline gap-1.5">
+                        <span className="text-base font-mono font-bold text-ink tabular-nums">
                           {formatINR(dish.price)}
                         </span>
                         {dish.originalPrice && (
@@ -882,7 +791,7 @@ export function HomePage() {
                         whileTap={{ scale: 0.96 }}
                         type="button"
                         onClick={() => addToCart(dish.id, 1, {}, true)}
-                        className="px-4 py-2 rounded-lg text-xs font-semibold text-white bg-gradient-to-r from-[#E51B2A] to-[#B8111E] hover:brightness-110 transition-all shadow-md shadow-[#E51B2A]/15"
+                        className="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-white bg-gradient-to-r from-[#E51B2A] to-[#B8111E] hover:brightness-110 transition-all shadow-sm shadow-[#E51B2A]/15"
                       >
                         Order Combo
                       </motion.button>
@@ -894,21 +803,21 @@ export function HomePage() {
           </section>
         )}
 
-        {/* 8. CHEF'S RECOMMENDATIONS */}
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+        {/* 8. CHEF'S RECOMMENDATIONS (4-COLUMN COMPACT CARDS) */}
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
           <motion.div
             initial={{ opacity: 0, y: 14 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-            className="flex flex-col sm:flex-row sm:items-end justify-between gap-4"
+            transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+            className="flex flex-col sm:flex-row sm:items-end justify-between gap-3"
           >
-            <div className="space-y-2">
+            <div className="space-y-1">
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-saffron flex items-center gap-1.5">
                 <Flame className="w-3.5 h-3.5" />
                 Executive Chef Selection
               </p>
-              <h2 className="font-display text-3xl sm:text-4xl font-bold text-ink tracking-tight">
+              <h2 className="font-display text-2xl sm:text-3xl font-bold text-ink tracking-tight">
                 Chef’s <span className="text-saffron italic font-medium">Recommendations</span>
               </h2>
             </div>
@@ -921,7 +830,7 @@ export function HomePage() {
             </button>
           </motion.div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {recommendedDishes.map((dish, idx) => (
               <FoodCard key={dish.id} item={dish} index={idx} />
             ))}
@@ -929,24 +838,24 @@ export function HomePage() {
         </section>
 
         {/* 9. CUSTOMER TESTIMONIALS & GALLERY BENTO PREVIEW */}
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-stretch">
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-7 items-stretch">
           {/* Testimonials Carousel */}
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.15 }}
             transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-            className="lg:col-span-5 rounded-3xl bg-surface border border-edge-subtle p-8 flex flex-col justify-between gap-6 shadow-[var(--shadow-card)] relative overflow-hidden"
+            className="lg:col-span-5 rounded-2xl bg-surface border border-edge-subtle p-6 sm:p-7 flex flex-col justify-between gap-5 shadow-[var(--shadow-card)] relative overflow-hidden"
           >
             <Quote
               aria-hidden="true"
-              className="absolute -top-3 -right-3 w-24 h-24 text-saffron/10 pointer-events-none"
+              className="absolute -top-3 -right-3 w-20 h-20 text-saffron/10 pointer-events-none"
             />
-            <div className="space-y-2 relative z-10">
+            <div className="space-y-1 relative z-10">
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-saffron">
                 Guest Voices
               </p>
-              <h2 className="font-display text-2xl sm:text-3xl font-bold text-ink">
+              <h2 className="font-display text-2xl font-bold text-ink">
                 What Our Guests Say
               </h2>
             </div>
@@ -959,17 +868,17 @@ export function HomePage() {
                   animate={{ opacity: 1, x: 0 }}
                   exit={{ opacity: 0, x: -14 }}
                   transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-                  className="space-y-5 relative z-10"
+                  className="space-y-4 relative z-10"
                 >
                   <div className="flex items-center gap-1">
                     {Array.from({ length: activeReview.rating || 5 }).map((_, i) => (
-                      <Star key={i} className="w-4 h-4 fill-saffron-star text-saffron-star" />
+                      <Star key={i} className="w-3.5 h-3.5 fill-saffron-star text-saffron-star" />
                     ))}
                   </div>
-                  <blockquote className="font-display text-lg sm:text-xl text-ink leading-relaxed italic">
+                  <blockquote className="font-display text-base sm:text-lg text-ink leading-relaxed italic">
                     “{activeReview.comment}”
                   </blockquote>
-                  <p className="text-sm font-medium text-ink-secondary">
+                  <p className="text-xs sm:text-sm font-medium text-ink-secondary">
                     — {activeReview.authorName} · Verified Diner
                   </p>
                 </motion.div>
@@ -978,7 +887,7 @@ export function HomePage() {
               <p className="text-sm text-ink-secondary">Loading guest testimonials...</p>
             )}
 
-            <div className="flex items-center justify-between pt-4 border-t border-edge relative z-10">
+            <div className="flex items-center justify-between pt-3 border-t border-edge relative z-10">
               <div className="flex items-center gap-2">
                 <span className="text-xs font-mono text-ink-secondary tabular-nums mr-1">
                   {reviews.length > 0 ? `${testimonialIndex + 1} / ${reviews.length}` : '0 / 0'}
@@ -1005,7 +914,7 @@ export function HomePage() {
                   onClick={() =>
                     setTestimonialIndex((i) => (i - 1 + reviews.length) % Math.max(1, reviews.length))
                   }
-                  className="p-2 rounded-lg bg-input border border-edge text-ink hover:border-saffron transition-colors"
+                  className="p-1.5 rounded-lg bg-input border border-edge text-ink hover:border-saffron transition-colors"
                 >
                   <ChevronLeft className="w-4 h-4" />
                 </motion.button>
@@ -1016,7 +925,7 @@ export function HomePage() {
                   onClick={() =>
                     setTestimonialIndex((i) => (i + 1) % Math.max(1, reviews.length))
                   }
-                  className="p-2 rounded-lg bg-input border border-edge text-ink hover:border-saffron transition-colors"
+                  className="p-1.5 rounded-lg bg-input border border-edge text-ink hover:border-saffron transition-colors"
                 >
                   <ChevronRight className="w-4 h-4" />
                 </motion.button>
@@ -1025,13 +934,13 @@ export function HomePage() {
           </motion.div>
 
           {/* Gallery Bento Preview */}
-          <div className="lg:col-span-7 space-y-4 flex flex-col justify-between">
+          <div className="lg:col-span-7 space-y-3 flex flex-col justify-between">
             <div className="flex items-end justify-between">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-[0.18em] text-saffron">
                   Inside Saffron &amp; Ember
                 </p>
-                <h2 className="font-display text-2xl sm:text-3xl font-bold text-ink">
+                <h2 className="font-display text-2xl font-bold text-ink">
                   Kitchen &amp; Dining Gallery
                 </h2>
               </div>
@@ -1044,20 +953,20 @@ export function HomePage() {
               </button>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 flex-1">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 flex-1">
               {galleryItems.map((g, idx) => (
                 <motion.button
                   key={g.id}
                   type="button"
-                  initial={{ opacity: 0, y: 14 }}
+                  initial={{ opacity: 0, y: 12 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.15 }}
-                  transition={{ duration: 0.35, delay: idx * 0.04 }}
+                  transition={{ duration: 0.32, delay: idx * 0.035 }}
                   whileHover={{ y: -3 }}
                   onClick={() => navigate('/gallery')}
-                  className={`group relative rounded-2xl overflow-hidden bg-surface border border-edge-subtle shadow-[var(--shadow-card)] ${
+                  className={`group relative rounded-xl overflow-hidden bg-surface border border-edge-subtle shadow-[var(--shadow-card)] ${
                     idx === 0
-                      ? 'col-span-2 sm:col-span-2 sm:row-span-2 min-h-[220px]'
+                      ? 'col-span-2 sm:col-span-2 sm:row-span-2 min-h-[180px]'
                       : idx === 5
                         ? 'col-span-2 sm:col-span-1 aspect-[16/9] sm:aspect-[4/3]'
                         : 'aspect-[4/3]'
@@ -1070,7 +979,7 @@ export function HomePage() {
                     decoding="async"
                     className="w-full h-full object-cover group-hover:scale-106 transition-transform duration-700"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-3.5">
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-3">
                     <span className="text-xs font-medium text-white truncate">{g.title}</span>
                   </div>
                 </motion.button>
@@ -1082,31 +991,31 @@ export function HomePage() {
         {/* 10. NEWSLETTER SUBSCRIPTION */}
         <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div
-            initial={{ opacity: 0, y: 18 }}
+            initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-            className="relative rounded-3xl bg-surface border border-edge p-8 sm:p-12 flex flex-col md:flex-row items-center justify-between gap-8 shadow-[var(--shadow-elevated)] overflow-hidden"
+            transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+            className="relative rounded-2xl bg-surface border border-edge p-6 sm:p-9 flex flex-col md:flex-row items-center justify-between gap-6 shadow-[var(--shadow-elevated)] overflow-hidden"
           >
             <div
               aria-hidden="true"
               className="absolute inset-0 pointer-events-none opacity-65"
               style={{ backgroundImage: 'var(--hero-glow)' }}
             />
-            <div className="space-y-2 max-w-md relative z-10">
+            <div className="space-y-1.5 max-w-md relative z-10">
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-saffron">
                 Seasonal Tasting Notes
               </p>
-              <h2 className="font-display text-2xl sm:text-3xl font-bold text-ink">
+              <h2 className="font-display text-2xl font-bold text-ink">
                 Join Our Private Table List
               </h2>
-              <p className="text-sm text-ink-secondary">
+              <p className="text-xs sm:text-sm text-ink-secondary">
                 Be first to receive regional festival menus, chef pairings, and priority weekend reservations.
               </p>
             </div>
             <form
               onSubmit={handleNewsletterSubmit}
-              className="w-full md:w-auto flex flex-col sm:flex-row gap-3 relative z-10"
+              className="w-full md:w-auto flex flex-col sm:flex-row gap-2.5 relative z-10"
             >
               <label htmlFor="home-newsletter-input" className="sr-only">
                 Email address
@@ -1118,13 +1027,13 @@ export function HomePage() {
                 value={newsletterEmail}
                 onChange={(e) => setNewsletterEmail(e.target.value)}
                 placeholder="Enter your email"
-                className="px-4 py-3 rounded-xl bg-input border border-edge-strong text-sm text-ink placeholder:text-ink-faint min-w-[250px] focus:outline-none focus:border-saffron"
+                className="px-4 py-2.5 rounded-xl bg-input border border-edge-strong text-sm text-ink placeholder:text-ink-faint min-w-[240px] focus:outline-none focus:border-saffron"
               />
               <motion.button
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.97 }}
                 type="submit"
-                className="px-6 py-3 rounded-xl bg-gradient-to-r from-[#E51B2A] to-[#B8111E] text-white text-sm font-semibold hover:brightness-110 transition-all whitespace-nowrap shadow-lg shadow-[#E51B2A]/20"
+                className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#E51B2A] to-[#B8111E] text-white text-sm font-semibold hover:brightness-110 transition-all whitespace-nowrap shadow-md shadow-[#E51B2A]/20"
               >
                 Subscribe
               </motion.button>

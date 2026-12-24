@@ -43,7 +43,7 @@
   --bg-surface-light: #ffffff;
   --bg-elevated-light: #fdfaf5;
   --bg-input-light: #f6f0e6;
-  --bg-header-light: rgba(250, 245, 236, 0.92);
+  --bg-header-light: rgba(250, 245, 236, 0.97);
   --bg-mobile-menu-light: #f5efe4;
 
   --text-primary-light: #1c1510;
@@ -83,7 +83,7 @@
   --bg-surface-dark: #201d1a;
   --bg-elevated-dark: #25211e;
   --bg-input-dark: #151311;
-  --bg-header-dark: rgba(19, 17, 16, 0.9);
+  --bg-header-dark: rgba(19, 17, 16, 0.97);
   --bg-mobile-menu-dark: #171513;
 
   --text-primary-dark: #fcf8f2;
