@@ -435,6 +435,67 @@
   }
 }
 
+/* Smooth slow-motion cinema camera movement across sequential HD food reels */
+.reel-motion-dolly-in {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: reel-dolly-in 7s ease-out forwards;
+  }
+}
+
+.reel-motion-pan-left {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: reel-pan-left 7s ease-out forwards;
+  }
+}
+
+.reel-motion-dolly-pull {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: reel-dolly-pull 7s ease-out forwards;
+  }
+}
+
+.reel-motion-pan-right {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: reel-pan-right 7s ease-out forwards;
+  }
+}
+
+@keyframes reel-dolly-in {
+  from {
+    transform: translate3d(0, 0, 0) scale(1.02);
+  }
+  to {
+    transform: translate3d(-1.5%, -1%, 0) scale(1.13);
+  }
+}
+
+@keyframes reel-pan-left {
+  from {
+    transform: translate3d(1.5%, -0.8%, 0) scale(1.12);
+  }
+  to {
+    transform: translate3d(-1.8%, 0.6%, 0) scale(1.05);
+  }
+}
+
+@keyframes reel-dolly-pull {
+  from {
+    transform: translate3d(0, 0.8%, 0) scale(1.14);
+  }
+  to {
+    transform: translate3d(1%, -0.6%, 0) scale(1.04);
+  }
+}
+
+@keyframes reel-pan-right {
+  from {
+    transform: translate3d(-1.6%, 0.4%, 0) scale(1.08);
+  }
+  to {
+    transform: translate3d(1.6%, -0.6%, 0) scale(1.13);
+  }
+}
+
 /* Expanding circular View Transition when toggling Light / Dark theme */
 :root.theme-transitioning::view-transition-old(root),
 :root.theme-transitioning::view-transition-new(root) {
