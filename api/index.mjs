@@ -6,7 +6,7 @@ var __export = (target, all) => {
 
 // server.ts
 import "dotenv/config";
-import crypto2 from "node:crypto";
+import crypto3 from "node:crypto";
 import fs2 from "node:fs";
 import path3 from "node:path";
 import express from "express";
@@ -1514,10 +1514,12 @@ async function runSeed() {
 }
 
 // src/lib/firebase-admin.ts
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path2 from "node:path";
-import { initializeApp, getApps } from "firebase-admin/app";
-import { getAuth } from "firebase-admin/auth";
+var FIREBASE_PUBLIC_CERTS_URL = "https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com";
+var certCache = null;
+var inFlightCertFetch = null;
 function getFirebaseProjectId() {
   if (process.env.FIREBASE_PROJECT_ID?.trim()) {
     return process.env.FIREBASE_PROJECT_ID.trim();
@@ -1532,19 +1534,114 @@ function getFirebaseProjectId() {
   }
   return "reflecting-portfolio-0ggh3";
 }
-if (!getApps().length) {
-  initializeApp({
-    projectId: getFirebaseProjectId()
-  });
+function parseMaxAgeSeconds(cacheControl) {
+  if (!cacheControl) return 3600;
+  const match = /max-age=(\d+)/i.exec(cacheControl);
+  if (!match) return 3600;
+  const parsed = Number(match[1]);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : 3600;
 }
-var adminAuth = getAuth();
+async function fetchPublicCerts(forceRefresh = false) {
+  const nowMs = Date.now();
+  if (!forceRefresh && certCache && certCache.expiresAt > nowMs) {
+    return certCache.certs;
+  }
+  if (!inFlightCertFetch) {
+    inFlightCertFetch = (async () => {
+      const res = await fetch(FIREBASE_PUBLIC_CERTS_URL);
+      if (!res.ok) {
+        throw new Error(`Failed to fetch Firebase public certificates (${res.status}).`);
+      }
+      const certs = await res.json();
+      const maxAgeSeconds = parseMaxAgeSeconds(res.headers.get("cache-control"));
+      certCache = {
+        certs,
+        expiresAt: Date.now() + maxAgeSeconds * 1e3
+      };
+      return certs;
+    })().finally(() => {
+      inFlightCertFetch = null;
+    });
+  }
+  return inFlightCertFetch;
+}
+async function getCertificateForKid(kid) {
+  const certs = await fetchPublicCerts(false);
+  if (certs[kid]) {
+    return certs[kid];
+  }
+  const refreshed = await fetchPublicCerts(true);
+  if (!refreshed[kid]) {
+    throw new Error("Firebase public key for token kid not found.");
+  }
+  return refreshed[kid];
+}
+async function verifyFirebaseIdToken(idToken) {
+  if (!idToken || typeof idToken !== "string") {
+    throw new Error("Invalid Firebase ID token.");
+  }
+  const parts = idToken.split(".");
+  if (parts.length !== 3) {
+    throw new Error("Malformed Firebase ID token.");
+  }
+  const [encodedHeader, encodedPayload, encodedSignature] = parts;
+  let header;
+  let payload;
+  try {
+    header = JSON.parse(Buffer.from(encodedHeader, "base64url").toString("utf8"));
+    payload = JSON.parse(Buffer.from(encodedPayload, "base64url").toString("utf8"));
+  } catch {
+    throw new Error("Unable to decode Firebase ID token.");
+  }
+  if (header.alg !== "RS256" || typeof header.kid !== "string" || !header.kid) {
+    throw new Error("Invalid Firebase ID token algorithm or key ID.");
+  }
+  const projectId = getFirebaseProjectId();
+  const now = Math.floor(Date.now() / 1e3);
+  const skewSeconds = 60;
+  if (typeof payload.exp !== "number" || payload.exp <= now - skewSeconds) {
+    throw new Error("Firebase ID token has expired.");
+  }
+  if (typeof payload.iat !== "number" || payload.iat > now + skewSeconds) {
+    throw new Error("Firebase ID token issued-at time is invalid.");
+  }
+  if (payload.auth_time !== void 0 && (typeof payload.auth_time !== "number" || payload.auth_time > now + skewSeconds)) {
+    throw new Error("Firebase ID token auth_time is invalid.");
+  }
+  if (payload.aud !== projectId) {
+    throw new Error("Firebase ID token audience mismatch.");
+  }
+  if (payload.iss !== `https://securetoken.google.com/${projectId}`) {
+    throw new Error("Firebase ID token issuer mismatch.");
+  }
+  if (typeof payload.sub !== "string" || !payload.sub || payload.sub.length > 128) {
+    throw new Error("Firebase ID token subject is invalid.");
+  }
+  const cert = await getCertificateForKid(header.kid);
+  const verifier = crypto.createVerify("RSA-SHA256");
+  verifier.update(`${encodedHeader}.${encodedPayload}`);
+  verifier.end();
+  const signature = Buffer.from(encodedSignature, "base64url");
+  if (!verifier.verify(cert, signature)) {
+    throw new Error("Firebase ID token signature verification failed.");
+  }
+  return {
+    ...payload,
+    uid: payload.sub,
+    email: typeof payload.email === "string" ? payload.email : void 0,
+    name: typeof payload.name === "string" ? payload.name : void 0
+  };
+}
+var adminAuth = {
+  verifyIdToken: verifyFirebaseIdToken
+};
 
 // src/lib/security.ts
-import crypto from "node:crypto";
-var SESSION_SECRET = process.env.SESSION_SECRET && process.env.SESSION_SECRET.length >= 16 ? process.env.SESSION_SECRET : crypto.randomBytes(32).toString("hex");
+import crypto2 from "node:crypto";
+var SESSION_SECRET = process.env.SESSION_SECRET && process.env.SESSION_SECRET.length >= 16 ? process.env.SESSION_SECRET : crypto2.randomBytes(32).toString("hex");
 function hashPassword(password) {
-  const salt = crypto.randomBytes(16).toString("hex");
-  const derived = crypto.scryptSync(password, salt, 64).toString("hex");
+  const salt = crypto2.randomBytes(16).toString("hex");
+  const derived = crypto2.scryptSync(password, salt, 64).toString("hex");
   return `${salt}:${derived}`;
 }
 function verifyPassword(password, storedHash) {
@@ -1552,10 +1649,10 @@ function verifyPassword(password, storedHash) {
   if (parts.length !== 2) return false;
   const [salt, originalHex] = parts;
   if (!salt || !originalHex) return false;
-  const derived = crypto.scryptSync(password, salt, 64);
+  const derived = crypto2.scryptSync(password, salt, 64);
   const original = Buffer.from(originalHex, "hex");
   if (derived.length !== original.length) return false;
-  return crypto.timingSafeEqual(derived, original);
+  return crypto2.timingSafeEqual(derived, original);
 }
 function signSessionToken(payload, ttlSeconds = 60 * 60 * 24 * 7) {
   const fullPayload = {
@@ -1563,7 +1660,7 @@ function signSessionToken(payload, ttlSeconds = 60 * 60 * 24 * 7) {
     exp: Math.floor(Date.now() / 1e3) + ttlSeconds
   };
   const encoded = Buffer.from(JSON.stringify(fullPayload), "utf8").toString("base64url");
-  const sig = crypto.createHmac("sha256", SESSION_SECRET).update(encoded).digest("base64url");
+  const sig = crypto2.createHmac("sha256", SESSION_SECRET).update(encoded).digest("base64url");
   return `${encoded}.${sig}`;
 }
 function verifySessionToken(token) {
@@ -1571,10 +1668,10 @@ function verifySessionToken(token) {
     const parts = token.split(".");
     if (parts.length !== 2) return null;
     const [encoded, sig] = parts;
-    const expectedSig = crypto.createHmac("sha256", SESSION_SECRET).update(encoded).digest("base64url");
+    const expectedSig = crypto2.createHmac("sha256", SESSION_SECRET).update(encoded).digest("base64url");
     const sigBuf = Buffer.from(sig);
     const expectedBuf = Buffer.from(expectedSig);
-    if (sigBuf.length !== expectedBuf.length || !crypto.timingSafeEqual(sigBuf, expectedBuf)) {
+    if (sigBuf.length !== expectedBuf.length || !crypto2.timingSafeEqual(sigBuf, expectedBuf)) {
       return null;
     }
     const decoded = JSON.parse(Buffer.from(encoded, "base64url").toString("utf8"));
@@ -1588,10 +1685,10 @@ function verifySessionToken(token) {
 }
 function verifyRazorpaySignature(razorpayOrderId, razorpayPaymentId, razorpaySignature, secret) {
   const body = `${razorpayOrderId}|${razorpayPaymentId}`;
-  const expected = crypto.createHmac("sha256", secret).update(body).digest("hex");
+  const expected = crypto2.createHmac("sha256", secret).update(body).digest("hex");
   const a = Buffer.from(expected);
   const b = Buffer.from(razorpaySignature);
-  return a.length === b.length && crypto.timingSafeEqual(a, b);
+  return a.length === b.length && crypto2.timingSafeEqual(a, b);
 }
 
 // src/middleware/auth.ts
@@ -1876,7 +1973,7 @@ app.post("/api/auth/register", async (req, res) => {
     const customerRole = await db.select().from(roles).where(eq2(roles.name, "customer")).limit(1);
     const passwordHash = hashPassword(password);
     const [created] = await db.insert(users).values({
-      uid: `local_${crypto2.randomUUID()}`,
+      uid: `local_${crypto3.randomUUID()}`,
       email: cleanEmail,
       name: name.trim(),
       phone: typeof phone === "string" ? phone.trim() : null,
@@ -1962,7 +2059,7 @@ app.post("/api/auth/forgot-password", async (req, res) => {
     const cleanEmail = email.toLowerCase().trim();
     const rows = await db.select().from(users).where(eq2(users.email, cleanEmail)).limit(1);
     if (rows.length > 0 && rows[0].passwordHash) {
-      const resetToken = crypto2.randomBytes(16).toString("hex").slice(0, 8).toUpperCase();
+      const resetToken = crypto3.randomBytes(16).toString("hex").slice(0, 8).toUpperCase();
       const resetExpiresAt = new Date(Date.now() + 1e3 * 60 * 30);
       await db.update(users).set({ resetToken, resetExpiresAt }).where(eq2(users.id, rows[0].id));
       return res.json({
@@ -2071,7 +2168,7 @@ app.post("/api/auth/admin-login", async (req, res) => {
     if (envPasscode) {
       const a = Buffer.from(passcode.trim());
       const b = Buffer.from(envPasscode);
-      valid = a.length === b.length && crypto2.timingSafeEqual(a, b);
+      valid = a.length === b.length && crypto3.timingSafeEqual(a, b);
     } else {
       const settings = await getSettingsRow();
       if (settings?.adminCredentialHash) {
@@ -2601,7 +2698,7 @@ app.post("/api/orders", optionalAuth, async (req, res) => {
         }
       });
     }
-    const demoRzpOrderId = `order_demo_${crypto2.randomBytes(6).toString("hex")}`;
+    const demoRzpOrderId = `order_demo_${crypto3.randomBytes(6).toString("hex")}`;
     await db.insert(payments).values({
       orderId: createdOrder.id,
       userId,
@@ -2657,7 +2754,7 @@ app.post("/api/payments/razorpay/verify", optionalAuth, async (req, res) => {
       await db.update(orders).set({ paymentStatus: "failed" }).where(eq2(orders.id, orderId));
       return res.status(400).json({ error: "Demo payment was cancelled." });
     }
-    const finalPaymentId = typeof razorpayPaymentId === "string" && razorpayPaymentId ? razorpayPaymentId : `pay_demo_${crypto2.randomBytes(6).toString("hex")}`;
+    const finalPaymentId = typeof razorpayPaymentId === "string" && razorpayPaymentId ? razorpayPaymentId : `pay_demo_${crypto3.randomBytes(6).toString("hex")}`;
     await db.update(payments).set({
       gatewayPaymentId: finalPaymentId,
       gatewaySignature: typeof razorpaySignature === "string" ? razorpaySignature : "demo_verified",
