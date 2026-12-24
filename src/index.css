@@ -34,27 +34,29 @@
 :root {
   color-scheme: light dark;
 
-  /* Raw light palette — Warm Ivory Fine Dining */
-  --bg-canvas-light: #faf6f0;
-  --bg-recessed-light: #efe8dd;
-  --bg-subtle-light: #f3ede3;
+  --ease-spring-ui: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Raw light palette — Warm Ivory & Burnished Saffron */
+  --bg-canvas-light: #faf5ec;
+  --bg-recessed-light: #efe6d7;
+  --bg-subtle-light: #f4ece0;
   --bg-surface-light: #ffffff;
-  --bg-elevated-light: #fcf9f4;
-  --bg-input-light: #f5efe6;
-  --bg-header-light: rgba(250, 246, 240, 0.92);
-  --bg-mobile-menu-light: #f5efe6;
+  --bg-elevated-light: #fdfaf5;
+  --bg-input-light: #f6f0e6;
+  --bg-header-light: rgba(250, 245, 236, 0.9);
+  --bg-mobile-menu-light: #f5efe4;
 
-  --text-primary-light: #1e1814;
-  --text-secondary-light: #594e45;
-  --text-muted-light: #6b5f54;
-  --text-faint-light: #786b5f;
+  --text-primary-light: #1c1510;
+  --text-secondary-light: #574a3f;
+  --text-muted-light: #6a5d50;
+  --text-faint-light: #7a6c5e;
 
-  --border-subtle-light: rgba(45, 34, 24, 0.11);
-  --border-default-light: rgba(45, 34, 24, 0.18);
-  --border-strong-light: rgba(45, 34, 24, 0.34);
+  --border-subtle-light: rgba(56, 40, 24, 0.1);
+  --border-default-light: rgba(56, 40, 24, 0.17);
+  --border-strong-light: rgba(56, 40, 24, 0.32);
 
-  --accent-gold-light: #945d00;
-  --accent-gold-star-light: #c8820a;
+  --accent-gold-light: #995e00;
+  --accent-gold-star-light: #cc8408;
   --accent-crimson-text-light: #b8111e;
   --accent-emerald-text-light: #0f7a47;
   --accent-danger-text-light: #b91c1c;
@@ -66,31 +68,32 @@
   --toast-error-border-light: rgba(185, 28, 28, 0.35);
   --toast-error-text-light: #991b1b;
 
-  --shadow-card-light: 0 10px 28px -14px rgba(45, 30, 15, 0.14), 0 1px 3px rgba(45, 30, 15, 0.06);
-  --shadow-elevated-light: 0 24px 48px -16px rgba(38, 25, 12, 0.18), 0 2px 6px rgba(38, 25, 12, 0.06);
-  --hero-glow-light: radial-gradient(circle at top right, rgba(229, 27, 42, 0.07), transparent 45%),
-    radial-gradient(circle at bottom left, rgba(200, 130, 10, 0.12), transparent 45%);
+  --shadow-card-light: 0 12px 32px -14px rgba(48, 30, 12, 0.12), 0 1px 3px rgba(48, 30, 12, 0.05);
+  --shadow-elevated-light: 0 26px 54px -16px rgba(40, 24, 8, 0.18), 0 3px 10px rgba(40, 24, 8, 0.06);
+  --hero-glow-light: radial-gradient(circle at top right, rgba(229, 27, 42, 0.08), transparent 45%),
+    radial-gradient(circle at bottom left, rgba(200, 130, 10, 0.14), transparent 45%);
+  --plate-halo-light: radial-gradient(circle, rgba(217, 138, 12, 0.18) 0%, rgba(229, 27, 42, 0.06) 52%, transparent 72%);
   --chart-grid-light: #e4dbce;
   --scrollbar-thumb-light: #9e9182;
 
-  /* Raw dark palette — Charcoal Hearth */
-  --bg-canvas-dark: #171717;
-  --bg-recessed-dark: #121212;
-  --bg-subtle-dark: #1d1d1d;
-  --bg-surface-dark: #252525;
-  --bg-elevated-dark: #1e1e1e;
-  --bg-input-dark: #171717;
-  --bg-header-dark: rgba(23, 23, 23, 0.94);
-  --bg-mobile-menu-dark: #1b1b1b;
+  /* Raw dark palette — Midnight Charcoal Hearth */
+  --bg-canvas-dark: #131110;
+  --bg-recessed-dark: #0c0b0a;
+  --bg-subtle-dark: #191614;
+  --bg-surface-dark: #201d1a;
+  --bg-elevated-dark: #25211e;
+  --bg-input-dark: #151311;
+  --bg-header-dark: rgba(19, 17, 16, 0.9);
+  --bg-mobile-menu-dark: #171513;
 
-  --text-primary-dark: #ffffff;
-  --text-secondary-dark: #bdbdbd;
-  --text-muted-dark: rgba(255, 255, 255, 0.65);
-  --text-faint-dark: rgba(255, 255, 255, 0.45);
+  --text-primary-dark: #fcf8f2;
+  --text-secondary-dark: #c5bcb1;
+  --text-muted-dark: rgba(252, 248, 242, 0.68);
+  --text-faint-dark: rgba(252, 248, 242, 0.46);
 
-  --border-subtle-dark: rgba(255, 255, 255, 0.08);
-  --border-default-dark: rgba(255, 255, 255, 0.12);
-  --border-strong-dark: rgba(255, 255, 255, 0.22);
+  --border-subtle-dark: rgba(255, 240, 220, 0.09);
+  --border-default-dark: rgba(255, 240, 220, 0.15);
+  --border-strong-dark: rgba(255, 240, 220, 0.26);
 
   --accent-gold-dark: #f5b942;
   --accent-gold-star-dark: #f5b942;
@@ -98,19 +101,20 @@
   --accent-emerald-text-dark: #34d399;
   --accent-danger-text-dark: #fecaca;
 
-  --toast-success-bg-dark: #1d2b22;
+  --toast-success-bg-dark: #1a2920;
   --toast-success-border-dark: rgba(16, 185, 129, 0.4);
   --toast-success-text-dark: #d1fae5;
   --toast-error-bg-dark: #2a1517;
   --toast-error-border-dark: rgba(239, 68, 68, 0.4);
   --toast-error-text-dark: #fee2e2;
 
-  --shadow-card-dark: 0 12px 30px -16px rgba(0, 0, 0, 0.65);
-  --shadow-elevated-dark: 0 24px 56px -14px rgba(0, 0, 0, 0.78);
-  --hero-glow-dark: radial-gradient(circle at top right, rgba(229, 27, 42, 0.14), transparent 45%),
-    radial-gradient(circle at bottom left, rgba(245, 185, 66, 0.08), transparent 45%);
-  --chart-grid-dark: #333333;
-  --scrollbar-thumb-dark: #666666;
+  --shadow-card-dark: 0 14px 36px -16px rgba(0, 0, 0, 0.72), 0 1px 0 rgba(255, 235, 200, 0.04) inset;
+  --shadow-elevated-dark: 0 28px 64px -14px rgba(0, 0, 0, 0.85), 0 1px 0 rgba(245, 185, 66, 0.08) inset;
+  --hero-glow-dark: radial-gradient(circle at top right, rgba(229, 27, 42, 0.16), transparent 46%),
+    radial-gradient(circle at bottom left, rgba(245, 185, 66, 0.1), transparent 46%);
+  --plate-halo-dark: radial-gradient(circle, rgba(245, 185, 66, 0.18) 0%, rgba(229, 27, 42, 0.09) 52%, transparent 72%);
+  --chart-grid-dark: #33302c;
+  --scrollbar-thumb-dark: #665e54;
 
   --accent-crimson: #e51b2a;
 
@@ -149,6 +153,7 @@
   --shadow-card: var(--shadow-card-light);
   --shadow-elevated: var(--shadow-elevated-light);
   --hero-glow: var(--hero-glow-light);
+  --plate-halo: var(--plate-halo-light);
   --chart-grid: var(--chart-grid-light);
   --scrollbar-thumb: var(--scrollbar-thumb-light);
 
@@ -187,6 +192,7 @@
     --shadow-card: var(--shadow-card-dark);
     --shadow-elevated: var(--shadow-elevated-dark);
     --hero-glow: var(--hero-glow-dark);
+    --plate-halo: var(--plate-halo-dark);
     --chart-grid: var(--chart-grid-dark);
     --scrollbar-thumb: var(--scrollbar-thumb-dark);
   }
@@ -239,14 +245,23 @@
 
   &:has(> head > meta[name="color-scheme"][content="light"]) {
     --hero-glow: var(--hero-glow-light);
+    --plate-halo: var(--plate-halo-light);
     --shadow-card: var(--shadow-card-light);
     --shadow-elevated: var(--shadow-elevated-light);
   }
 
   &:has(> head > meta[name="color-scheme"][content="dark"]) {
     --hero-glow: var(--hero-glow-dark);
+    --plate-halo: var(--plate-halo-dark);
     --shadow-card: var(--shadow-card-dark);
     --shadow-elevated: var(--shadow-elevated-dark);
+  }
+
+  @supports (animation-timing-function: linear(0, 1)) {
+    --ease-spring-ui: linear(
+      0, 0.008 1%, 0.032 2%, 0.12 4%, 0.56 10%, 0.96 18%, 1.045 24%,
+      1.048 28%, 1.01 40%, 0.996 56%, 1.001 76%, 1
+    );
   }
 
   accent-color: var(--accent-crimson);
@@ -309,6 +324,222 @@
   }
   to {
     transform: scaleX(1);
+  }
+}
+
+/* ============================================================================
+   STEAMING BIRYANI ATMOSPHERIC VAPOR & EMBER SYSTEM
+   Compositor-friendly transform/opacity layers opted in via no-preference.
+   ============================================================================ */
+
+.biryani-vapor-wisp {
+  opacity: 0.24;
+  transform-origin: 50% 95%;
+  will-change: transform, opacity;
+
+  @media (prefers-reduced-motion: no-preference) {
+    opacity: 0;
+    animation: biryani-vapor-rise var(--steam-dur, 7s) cubic-bezier(0.37, 0, 0.63, 1) var(--steam-delay, 0s) infinite;
+  }
+}
+
+.biryani-vapor-cloud {
+  opacity: 0.16;
+  transform-origin: 50% 100%;
+  will-change: transform, opacity;
+
+  @media (prefers-reduced-motion: no-preference) {
+    opacity: 0;
+    animation: biryani-cloud-billow var(--cloud-dur, 9.5s) ease-in-out var(--cloud-delay, 0s) infinite;
+  }
+}
+
+.biryani-ember-glow {
+  opacity: 0.58;
+  will-change: opacity, transform;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: ember-hearth-breathe 4.4s ease-in-out infinite;
+  }
+}
+
+.biryani-ember-spark {
+  opacity: 0;
+  will-change: transform, opacity;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: ember-spark-float var(--spark-dur, 4.8s) ease-out var(--spark-delay, 0s) infinite;
+  }
+}
+
+.culinary-marquee-track {
+  display: flex;
+  width: max-content;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: culinary-marquee-scroll 42s linear infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    flex-wrap: wrap;
+    width: auto;
+    justify-content: center;
+  }
+}
+
+.culinary-marquee:hover .culinary-marquee-track,
+.culinary-marquee:focus-within .culinary-marquee-track {
+  animation-play-state: paused;
+}
+
+/* Pause button / state override for WCAG 2.2.2 */
+[data-atmosphere-paused="true"] .biryani-vapor-wisp,
+[data-atmosphere-paused="true"] .biryani-vapor-cloud,
+[data-atmosphere-paused="true"] .biryani-ember-glow,
+[data-atmosphere-paused="true"] .biryani-ember-spark,
+[data-atmosphere-paused="true"] .culinary-marquee-track {
+  animation-play-state: paused;
+}
+
+[data-atmosphere-paused="true"] .culinary-marquee-track {
+  animation-play-state: paused;
+}
+
+/* Scroll-driven subtle depth parallax for hero photograph */
+.hero-parallax-stage {
+  view-timeline-name: --hero-stage;
+  view-timeline-axis: block;
+}
+
+.hero-parallax-photo {
+  @media (prefers-reduced-motion: no-preference) {
+    @supports ((animation-timeline: view()) and (animation-range: entry)) {
+      animation: hero-depth-drift linear both;
+      animation-timeline: --hero-stage;
+      animation-range: exit 0% exit 100%;
+    }
+  }
+}
+
+/* Specular sweep on luxury cards */
+.card-specular-sheen {
+  position: relative;
+}
+
+.card-specular-sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    112deg,
+    transparent 24%,
+    rgba(245, 185, 66, 0.08) 45%,
+    rgba(255, 255, 255, 0.14) 50%,
+    rgba(245, 185, 66, 0.06) 55%,
+    transparent 76%
+  );
+  transform: translate3d(-120%, 0, 0);
+  pointer-events: none;
+  z-index: 5;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: transform 0.72s var(--ease-spring-ui);
+  }
+}
+
+.card-specular-sheen:hover::after {
+  @media (prefers-reduced-motion: no-preference) {
+    transform: translate3d(120%, 0, 0);
+  }
+}
+
+@keyframes biryani-vapor-rise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 26px, 0) scaleX(0.76) scaleY(0.78);
+  }
+  16% {
+    opacity: 0.78;
+    transform: translate3d(var(--drift-a, -8px), -18px, 0) scaleX(0.95) scaleY(0.98);
+  }
+  52% {
+    opacity: 0.56;
+    transform: translate3d(var(--drift-b, 14px), -95px, 0) scaleX(1.18) scaleY(1.14);
+  }
+  82% {
+    opacity: 0.24;
+    transform: translate3d(var(--drift-c, -10px), -178px, 0) scaleX(1.42) scaleY(1.26);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--drift-d, 8px), -240px, 0) scaleX(1.62) scaleY(1.36);
+  }
+}
+
+@keyframes biryani-cloud-billow {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 20px, 0) scale(0.72);
+  }
+  25% {
+    opacity: 0.42;
+    transform: translate3d(var(--cloud-drift, 12px), -45px, 0) scale(1.04);
+  }
+  65% {
+    opacity: 0.25;
+    transform: translate3d(calc(var(--cloud-drift, 12px) * -0.8), -135px, 0) scale(1.38);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--cloud-drift, 12px), -210px, 0) scale(1.65);
+  }
+}
+
+@keyframes ember-hearth-breathe {
+  0%, 100% {
+    opacity: 0.46;
+    transform: scale(0.97);
+  }
+  50% {
+    opacity: 0.88;
+    transform: scale(1.05);
+  }
+}
+
+@keyframes ember-spark-float {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.6);
+  }
+  20% {
+    opacity: 0.9;
+    transform: translate3d(var(--spark-x, 8px), -22px, 0) scale(1.05);
+  }
+  75% {
+    opacity: 0.45;
+    transform: translate3d(calc(var(--spark-x, 8px) * -1.2), -76px, 0) scale(0.75);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--spark-x, 8px), -110px, 0) scale(0.35);
+  }
+}
+
+@keyframes culinary-marquee-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes hero-depth-drift {
+  from {
+    transform: translate3d(0, 0, 0) scale(1.03);
+  }
+  to {
+    transform: translate3d(0, 48px, 0) scale(1.1);
   }
 }
 
